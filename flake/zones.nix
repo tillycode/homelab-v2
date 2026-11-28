@@ -9,7 +9,7 @@ in
     SOA = {
       nameServer = "ns1";
       adminEmail = "me@szp.io";
-      serial = 2026112603;
+      serial = 2026112801;
     };
     NS = [ "ns1" ];
     A = [

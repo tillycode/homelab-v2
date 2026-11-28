@@ -1,5 +1,10 @@
 creation_rules:
-  - key_groups:
+  - path_regex: ^secrets/
+    key_groups:
       - pgp:
+          # backup gpg key. imported by
+          #   gpg --keyserver hkps://keys.openpgp.org --recv-keys 2C6A8AB960E26079CC987A0AEE55F605B6FAE752
           - 8CC5C91F72DB57DA20BD848C6523836CF4992251
-    path_regex: ^secrets/
+        age:
+          # daily-used key
+          - age1ev3u4gjtdmqa08xf93n35f3rygln3kj8wzgkj7z8le7z0hgj5acstxgfm8
