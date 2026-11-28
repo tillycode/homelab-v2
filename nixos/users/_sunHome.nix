@@ -27,9 +27,12 @@
       user.name = "Ziping Sun";
       user.email = "me@szp.io";
       commit.gpgSign = true;
-      merge.conflictstyle = "zdiff3";
+      tag.gpgSign = true;
+      merge.conflictStyle = "zdiff3";
       push.autoSetupRemote = true;
       init.defaultBranch = "main";
+      gpg.format = "ssh";
+      user.signingKey = "~/.ssh/id_ed25519_sk.pub";
     };
   };
   programs.direnv = {
@@ -37,9 +40,6 @@
     nix-direnv.enable = true;
   };
   programs.gpg.enable = true;
-  programs.gpg.settings = {
-    no-autostart = true;
-  };
   programs.gpg.scdaemonSettings = {
     disable-ccid = true;
   };
@@ -53,21 +53,6 @@
         "startup/gpg-agent/enabled" = false;
       };
     };
-  };
-  services.gpg-agent = {
-    enable = true;
-    # Yubikey supports multiple ways for ssh authentication and commit signing.
-    # See <https://www.reddit.com/r/yubikey/comments/wzwilj/which_option_to_use_openpgp_piv_fido2sk_keys/>
-    # for a comparison on theses ways.
-    # Keys need to be listed in sshcontrol file, or have `Use-for-ssh: yes` attribute.
-    # ```shell
-    # gpg-connect-agent "KEYATTR 3770D6CF9F129A7A699AECA8248F3FE0BC366A21 Use-for-ssh: yes" /bye
-    # ```
-    # Use `ssh-add -l` to add host keys to sshcontrol file. In this way, when the
-    # card is unplugged, the host key will come before the card key.
-    enableSshSupport = true;
-    enableExtraSocket = true;
-    pinentry.package = pkgs.pinentry-gnome3;
   };
 
   programs.vscode.enable = true;
