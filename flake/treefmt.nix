@@ -12,6 +12,7 @@
         settings.excludes = [
           "secrets/*"
           "vars/*"
+          "machines/*/facter.json"
           "*.terraform.lock.hcl"
           ".cursorignore"
           ".zedignore"
