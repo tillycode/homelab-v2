@@ -9,7 +9,6 @@ let
   profiles = (self.lib.listModules ../nixos).extend (
     final: prev: with final; {
       suites.base = [
-        config.acme
         config.bbr
         config.ca
         config.home-manager
