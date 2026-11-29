@@ -32,7 +32,7 @@
     })
   ];
 
-  flake.modules.nixos.base = {
+  nixosSuites.base = {
     hardware.facter.detected.dhcp.enable = false;
   };
 }

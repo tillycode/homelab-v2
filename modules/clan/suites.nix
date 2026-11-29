@@ -5,7 +5,7 @@
     module.name = "importer";
     roles.default.tags = [ "all" ];
     roles.default.extraModules = [
-      config.flake.modules.nixos.base
+      config.nixosSuites.base
     ];
   };
 }

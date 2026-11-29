@@ -2,8 +2,8 @@
   description = "A very basic flake";
 
   inputs = {
-    nixpkgs.follows = "clan-core/nixpkgs";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    nixpkgs.url = "https://nixos.org/channels/nixos-26.05/nixexprs.tar.xz";
+    nixpkgs-unstable.url = "https://nixos.org/channels/nixos-unstable/nixexprs.tar.xz";
 
     # libraries
 
@@ -53,6 +53,7 @@
 
     # frameworks
     clan-core.url = "https://git.clan.lol/clan/clan-core/archive/26.05.tar.gz";
+    clan-core.inputs.nixpkgs.follows = "nixpkgs";
     clan-core.inputs.systems.follows = "systems";
     clan-core.inputs.treefmt-nix.follows = "blank";
   };

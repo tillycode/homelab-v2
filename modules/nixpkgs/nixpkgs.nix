@@ -28,7 +28,7 @@ in
       legacyPackages = pkgs;
     };
 
-  flake.modules.nixos.base = { config, ... }: {
+  nixosSuites.base = { config, ... }: {
     nixpkgs.pkgs = withSystem config.nixpkgs.hostPlatform.system (x: x.pkgs);
   };
 }

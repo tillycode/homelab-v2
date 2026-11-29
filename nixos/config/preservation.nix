@@ -1,10 +1,5 @@
 {
-  preservation.enable = true;
   preservation.preserveAt.default = {
-    commonMountOptions = [
-      "x-gvfs-hide"
-      "x-gdu.hide"
-    ];
     files = [
       {
         file = "/etc/machine-id";
