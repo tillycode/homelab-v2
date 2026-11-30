@@ -11,7 +11,7 @@
       inherit (inputs'.clan-core.packages) clan-cli;
     };
 
-    devshells.default.devshell.packages = [
+    devshell.devshell.packages = [
       pkgs.clan-cli
     ];
   };
