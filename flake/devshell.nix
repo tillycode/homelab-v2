@@ -2,9 +2,16 @@
   perSystem =
     { config, pkgs, ... }:
     {
-      devshells.default = {
+      devshell = {
+        python.packages =
+          ps: with ps; [
+            mkdocs
+            mkdocs-material
+            # for development
+            pkgs.devPackages.scripts.editable
+          ];
+
         devshell.startup.pre-commit-hook.text = config.pre-commit.installationScript;
-        devshell.startup.files.text = config.files.shellHook;
         devshell.packages = with pkgs; [
           # for deployment
           nixos-anywhere
@@ -17,16 +24,6 @@
           kubevirt
           nix-fast-build
           tigervnc
-
-          # for IDEs and documentation
-          (python3.withPackages (
-            ps: with ps; [
-              mkdocs
-              mkdocs-material
-              # for development
-              devPackages.scripts.editable
-            ]
-          ))
         ];
         env = [
           {

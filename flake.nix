@@ -65,11 +65,8 @@
       modules = self-lib.listModules ./flake-modules;
       profiles = self-lib.listModules ./flake;
     in
-    # TODO: refactoring to
-    #   flake-parts.lib.mkFlake { inherit inputs; } (import-tree ./modules)
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
-        inputs.devshell.flakeModule
         inputs.git-hooks.flakeModule
         inputs.treefmt-nix.flakeModule
         inputs.home-manager.flakeModules.default
