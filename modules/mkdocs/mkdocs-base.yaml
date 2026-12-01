@@ -1,7 +1,5 @@
 site_name: Homelab Documentation
-nav:
-  - Designs And Guidelines:
-      - index.md
+
 theme:
   name: material
   features:
@@ -11,6 +9,7 @@ theme:
     - content.code.select
     - content.code.annotate
     - content.tooltips
+    - navigation.sections
   palette:
     - media: "(prefers-color-scheme)"
       toggle:
@@ -50,3 +49,6 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.tasklist:
       custom_checkbox: true
+  - pymdownx.snippets:
+      base_path: [".data/options"]
+      check_paths: true

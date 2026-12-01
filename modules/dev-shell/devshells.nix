@@ -13,9 +13,7 @@
       options.devshell = lib.mkOption {
         type = lib.types.deferredModule;
         default = { };
-        description = [
-          "Default devshell configuration"
-        ];
+        description = "Default devshell configuration";
       };
 
       config.devshells.default = config.devshell;

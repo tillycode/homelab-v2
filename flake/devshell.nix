@@ -3,13 +3,10 @@
     { config, pkgs, ... }:
     {
       devshell = {
-        python.packages =
-          ps: with ps; [
-            mkdocs
-            mkdocs-material
-            # for development
-            pkgs.devPackages.scripts.editable
-          ];
+        python.packages = ps: [
+          # for development
+          pkgs.devPackages.scripts.editable
+        ];
 
         devshell.startup.pre-commit-hook.text = config.pre-commit.installationScript;
         devshell.packages = with pkgs; [

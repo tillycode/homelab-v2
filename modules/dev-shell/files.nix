@@ -10,7 +10,7 @@ let
             return
         fi
         mkdir -p "$(dirname "$target")"
-        ln -sf "$source" "$target"
+        ln -sfT "$source" "$target"
         echo -e "\e[32mlink $target updated\e[0m"
     }
     ${lib.concatMapStrings (
@@ -32,11 +32,6 @@ in
         lib.types.submoduleWith {
           modules = lib.singleton (
             { config, ... }:
-            let
-              files = lib.attrValues config.files;
-              interactiveFiles = lib.filter (x: x.interactive) files;
-              nonInteractiveFiles = lib.filter (x: !x.interactive) files;
-            in
             {
               options.files = lib.mkOption {
                 type = lib.types.attrsOf (
@@ -52,11 +47,6 @@ in
                           type = lib.types.path;
                           description = "Path of the source file or directory.";
                         };
-                        interactive = lib.mkOption {
-                          type = lib.types.bool;
-                          default = true;
-                          description = "Whether the file should be linked in interactive shells.";
-                        };
                       };
                     }
                   )
@@ -64,8 +54,9 @@ in
                 default = { };
                 description = "Files to link into the repository";
               };
-              config.devshell.startup.files.text = mkFileScript nonInteractiveFiles;
-              config.devshell.interactive.files.text = mkFileScript interactiveFiles;
+              config.devshell.startup = lib.mkIf (config.files != { }) {
+                files.text = mkFileScript (lib.attrValues config.files);
+              };
             }
           );
         }
