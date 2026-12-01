@@ -20,6 +20,7 @@
                   result = lib.mkOption {
                     type = lib.types.package;
                     readOnly = true;
+                    internal = true;
                     description = "The resulting Python environment.";
                   };
 

@@ -1,12 +1,13 @@
 # direnv
 .direnv
 .data
-.venv
 
 # devshell
 result
 result-*
+mkdocs.yaml
 .pre-commit-config.yaml
+.venv
 
 # python
 *.py[cod]
