@@ -14,6 +14,7 @@ let
       family = {
         inherit (final)
           version
+          family
           ;
 
         parse = address: final.newAddress (final.parse address);
@@ -49,6 +50,7 @@ let
       address = {
         inherit (final)
           version
+          family
           packed
           ;
 
@@ -73,6 +75,10 @@ let
           other:
           assert assertSameFamily other;
           final.packed < other.packed;
+        equals =
+          other:
+          assert assertSameFamily other;
+          final.packed == other.packed;
 
         addInt =
           offset:
@@ -107,12 +113,14 @@ let
       cidr = {
         inherit (final)
           version
+          family
           packed
           prefix
           ;
         compressed = "${final.address.compressed}/${toString final.prefix}";
         exploded = "${final.address.exploded}/${toString final.prefix}";
 
+        address = final.newAddress final.address.packed;
         networkAddress = final.address.bitAnd (final.family.mask final.prefix);
 
         __toString = self: self.compressed;
@@ -195,10 +203,14 @@ let
       };
     }
   );
+
+  isIpv6 = lib.hasInfix ":";
 in
 {
   flakeLib.networking = {
     ipv4 = ipv4.family;
     ipv6 = ipv6.family;
+    parse = address: if isIpv6 address then ipv6.family.parse address else ipv4.family.parse address;
+    parseCidr = cidr: if isIpv6 cidr then ipv6.family.parseCidr cidr else ipv4.family.parseCidr cidr;
   };
 }
