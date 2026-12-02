@@ -10,10 +10,21 @@ let
   childrenOutput =
     children: lib.map (x: x.output) (lib.sortOn (x: x.order) (lib.attrValues children));
   navType = lib.types.submodule (
-    { config, name, ... }:
+    {
+      config,
+      name,
+      options,
+      ...
+    }:
     let
       title = if config.title != null then config.title else name;
       source = lib.strings.removePrefix "./modules/" (flakeLib.path.relativeToProjectRoot config.source);
+      file = lib.pipe (if config.source != null then options.source else options.title) [
+        (x: (lib.head x.definitionsWithLocations).file)
+        (x: flakeLib.path.relativeToProjectRoot (/. + x))
+        (lib.removePrefix "./")
+        (lib.removeSuffix ", via option perSystem")
+      ];
     in
     {
       options = {
@@ -54,13 +65,16 @@ let
         };
       };
       config = {
-        output =
-          if config.source == null then
-            { "${title}" = childrenOutput config.children; }
-          else if config.title == null then
-            source
-          else
-            { "${config.title}" = source; };
+        output = {
+          "$el" =
+            if config.source == null then
+              { "${title}" = childrenOutput config.children; }
+            else if config.title == null then
+              source
+            else
+              { "${config.title}" = source; };
+          "$comment" = "key=${name} order=${toString config.order} file=${file}";
+        };
       };
     }
   );
@@ -69,8 +83,6 @@ in
   options.perSystem = flake-parts-lib.mkPerSystemOption (
     { config, pkgs, ... }:
     let
-      settingsFormat = pkgs.formats.yaml { };
-
       optionsDoc =
         options:
         pkgs.nixosOptionsDoc {
@@ -108,11 +120,25 @@ in
         };
       };
       config.devshell.files = {
-        "mkdocs.yaml".source = settingsFormat.generate "mkdocs.yaml" {
-          INHERIT = flakeLib.path.relativeToProjectRoot ./mkdocs-base.yaml;
-          docs_dir = flakeLib.path.relativeToProjectRoot ../.;
-          nav = childrenOutput config.mkdocs.nav;
-        };
+        "mkdocs.yaml".source =
+          pkgs.runCommand "mkdocs.yaml"
+            {
+              value = builtins.toJSON {
+                INHERIT = flakeLib.path.relativeToProjectRoot ./mkdocs-base.yaml;
+                docs_dir = flakeLib.path.relativeToProjectRoot ../.;
+                nav = childrenOutput config.mkdocs.nav;
+              };
+              passAsFile = [ "value" ];
+              nativeBuildInputs = [ pkgs.yq-go ];
+            }
+            ''
+              yq -P -I2 -oy '
+                (.. | select(has("$el"))) |= (
+                  .["$el"] head_comment = (.["$comment"] // "") |
+                  .["$el"]
+                )
+              ' "$valuePath" > "$out"
+            '';
 
         ".data/options".source = pkgs.linkFarm "options-markdown-doc" (
           lib.mapAttrs (name: optionsMarkdown) config.mkdocs.generateOptionMarkdowns

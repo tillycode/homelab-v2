@@ -1,5 +1,5 @@
 ---
-title: Scripts
+title: Extending the lab CLI
 ---
 
 ## Features

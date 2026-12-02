@@ -1,5 +1,5 @@
 ---
-title: Documentation
+title: Adding Documents
 ---
 
 ## Features
