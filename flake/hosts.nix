@@ -18,7 +18,6 @@ let
         config.sshd-ca
         config.sudo
         networking.firewall
-        networking.ipam
         networking.networkd
         programs.nix
         programs.tools
