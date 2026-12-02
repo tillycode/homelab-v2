@@ -56,7 +56,7 @@
               Path(f"lab.{shell.name}").write_text(completion.source())
           PY
 
-          installShellCompletion --cmd helper \
+          installShellCompletion --cmd lab \
             --bash lab.bash \
             --zsh lab.zsh
         ''
