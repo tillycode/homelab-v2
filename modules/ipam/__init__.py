@@ -282,11 +282,6 @@ def entries(nodes: Mapping[str, PoolState | Assignment], path: tuple[str, ...] =
         yield key, str(node.cidr) if isinstance(node, Assignment) else "pool"
 
 
-@cli.group()
-def ipam():
-    """IP Address Management."""
-
-
 async def get_ipam_manifest(*, quiet: bool = False) -> bytes:
     root = get_root_directory()
     return await run(
@@ -321,7 +316,8 @@ async def reconcile(*, write: bool, assignments: Assignments = ()) -> bool:
             new[name] = PoolState(children=allocate(pool.children, saved, space, name))
 
         if exists and old == new:
-            click.echo("IPAM is up to date.")
+            if write:
+                click.echo("IPAM is up to date.")
             return False
         if write:
             path.parent.mkdir(exist_ok=True)
@@ -336,7 +332,8 @@ async def reconcile(*, write: bool, assignments: Assignments = ()) -> bool:
     except (OSError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc
 
-    click.echo("Applied IPAM changes." if write else "Apply needed.")
+    if write:
+        click.echo("Applied IPAM changes.")
     if not exists:
         click.echo("+ state/ipam.json")
     before, after = dict(entries(old)), dict(entries(new))
@@ -374,7 +371,14 @@ async def complete_assignment(
     )
 
 
-assign_option = click.option(
+@cli.command()
+@click.option("--dry-run", is_flag=True, help="Show pending changes without writing.")
+@click.option(
+    "--check",
+    is_flag=True,
+    help="Dry-run and exit with status 1 if changes are needed.",
+)
+@click.option(
     "--assign",
     "assignments",
     nargs=2,
@@ -387,21 +391,9 @@ assign_option = click.option(
         "current parent, also assign the parent. In node names, use ~1 for / and ~0 for ~."
     ),
 )
-
-
-@ipam.command()
-@click.option("--check", is_flag=True, help="Exit with status 1 if an apply is needed.")
-@assign_option
 @async_run
-async def status(check: bool, assignments: Assignments = ()) -> None:
-    """Show pending IPAM changes."""
-    if await reconcile(write=False, assignments=assignments) and check:
+async def ipam(dry_run: bool, check: bool, assignments: Assignments) -> None:
+    """Update IP assignments and prune obsolete entries."""
+    changed = await reconcile(write=not (dry_run or check), assignments=assignments)
+    if check and changed:
         raise click.exceptions.Exit(1)
-
-
-@ipam.command()
-@assign_option
-@async_run
-async def apply(assignments: Assignments = ()) -> None:
-    """Write the requested assignments and prune obsolete entries."""
-    await reconcile(write=True, assignments=assignments)
