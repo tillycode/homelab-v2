@@ -14,6 +14,12 @@ in
     name: machine: { }
   ) config.flake.clan.inventory.machines;
 
+  zones.default.subdomains."nodes.internal".subdomains = lib.mapAttrs (name: machine: {
+    AAAA = [
+      { address = hosts6.${name}.ip; }
+    ];
+  }) config.flake.clan.inventory.machines;
+
   nixosSuites.base = { config, ... }: {
     options = {
       networking.ipv4Address = lib.mkOption {
