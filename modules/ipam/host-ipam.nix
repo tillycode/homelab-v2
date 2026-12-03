@@ -1,24 +1,34 @@
-{ config, lib, ... }:
+{
+  config,
+  flakeLib,
+  lib,
+  ...
+}:
 let
+  inherit (config.flake.clan.inventory) machines;
   hosts4 = config.ipam.local4.children.hosts.children;
   hosts6 = config.ipam.local6.children.hosts.children;
+  hostSubdomain = "nodes.internal";
 in
 {
   ipam.local4.children.hosts.prefix = 24;
   ipam.local6.children.hosts.prefix = 64;
 
-  ipam.local4.children.hosts.children = lib.mapAttrs (
-    name: machine: { }
-  ) config.flake.clan.inventory.machines;
-  ipam.local6.children.hosts.children = lib.mapAttrs (
-    name: machine: { }
-  ) config.flake.clan.inventory.machines;
+  ipam.local4.children.hosts.children = lib.mapAttrs (name: machine: { }) machines;
+  ipam.local6.children.hosts.children = lib.mapAttrs (name: machine: { }) machines;
 
-  zones.default.subdomains."nodes.internal".subdomains = lib.mapAttrs (name: machine: {
+  zones.default.subdomains.${hostSubdomain}.subdomains = lib.mapAttrs (name: machine: {
     AAAA = [
       { address = hosts6.${name}.ip; }
     ];
-  }) config.flake.clan.inventory.machines;
+  }) machines;
+
+  zones.local6Reverse = lib.mkMerge (
+    lib.mapAttrsToList (
+      name: machine:
+      flakeLib.dns.mkLocal6Ptr hosts6.${name}.ip "${name}.${hostSubdomain}.${config.zones.default.origin}"
+    ) machines
+  );
 
   nixosSuites.base = { config, ... }: {
     options = {
