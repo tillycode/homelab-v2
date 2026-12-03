@@ -6,8 +6,6 @@
   ...
 }:
 let
-  inherit (flakeLib) networking;
-
   leafType =
     parentState:
     lib.types.submodule (
@@ -62,21 +60,16 @@ let
 
   cidrType = lib.types.submodule (
     { config, ... }:
-    let
-      _cidr = networking.parseCidr config.cidr;
-      cidr =
-        assert lib.assertMsg (_cidr.address.equals _cidr.networkAddress)
-          "Pool CIDR must start at its network address";
-        _cidr;
-    in
     {
       options = {
         startIp = lib.mkOption {
-          type = lib.types.str;
+          type = lib.types.nullOr lib.types.str;
+          default = null;
           description = "The starting IP address of the pool.";
         };
         endIp = lib.mkOption {
-          type = lib.types.str;
+          type = lib.types.nullOr lib.types.str;
+          default = null;
           description = "The ending IP address of the pool.";
         };
         cidr = lib.mkOption {
@@ -91,15 +84,12 @@ let
         };
       };
 
-      config = {
-        startIp = lib.mkIf (config.cidr != null) (toString cidr.address);
-        endIp = lib.mkIf (config.cidr != null) (
-          toString (cidr.address.bitOr (cidr.family.mask cidr.prefix).bitNot)
-        );
-        output = {
-          inherit (config) startIp endIp;
-        };
-      };
+      config.output =
+        assert lib.assertMsg (
+          (config.startIp == null) == (config.endIp == null)
+          && (config.cidr == null) != (config.startIp == null)
+        ) "Specify either cidr or both startIp and endIp for an IP pool range";
+        if config.cidr != null then { inherit (config) cidr; } else { inherit (config) startIp endIp; };
     }
   );
 

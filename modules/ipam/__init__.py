@@ -25,6 +25,7 @@ from pydantic import (
     RootModel,
     TypeAdapter,
     ValidationError,
+    field_validator,
     model_validator,
 )
 
@@ -54,6 +55,29 @@ class IPRange(ManifestModel):
         return self
 
 
+class CIDR(ManifestModel):
+    cidr: Network
+
+    @field_validator("cidr", mode="before")
+    @classmethod
+    def validate_cidr(cls, value: object) -> object:
+        if isinstance(value, str) and (
+            "%" in value or not value.partition("/")[2].isdecimal()
+        ):
+            raise ValueError(
+                "expected an unscoped network address with a prefix length"
+            )
+        return value
+
+    @property
+    def startIp(self) -> IPv4Address | IPv6Address:
+        return self.cidr.network_address
+
+    @property
+    def endIp(self) -> IPv4Address | IPv6Address:
+        return self.cidr.broadcast_address
+
+
 class Request(ManifestModel):
     prefix: int | None = None
     children: dict[str, Request] = {}
@@ -73,7 +97,7 @@ class Request(ManifestModel):
 
 
 class Pool(ManifestModel):
-    cidrs: list[IPRange]
+    cidrs: list[IPRange | CIDR]
     children: dict[str, Request]
 
 
