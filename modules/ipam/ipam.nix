@@ -52,7 +52,7 @@ let
             };
           cidr =
             state.cidr
-              or (throw "Missing IPAM assignment for ${name}. Run 'lab ipam apply' and add state/ipam.json to Git.");
+              or (throw "Missing IPAM assignment for ${name}. Run 'lab ipam' and add state/ipam.json to Git.");
           ip = builtins.head (lib.splitString "/" config.cidr);
         };
       }

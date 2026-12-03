@@ -18,8 +18,9 @@ let
   );
   peerAddresses = addresses (lib.filterAttrs (_: node: node.config.system.name != name) nodes);
   anycastAddress = "fdfe:3c59:ba97:1::2";
-  zoneFile = pkgs.writeText "szp15.com.zone" (toString flakeConfig.zones.default);
-  zonePath = "${cfg.directory}/szp15.com";
+  zone = flakeConfig.zones.default;
+  zoneFile = pkgs.writeText "${zone.origin}.zone" (toString zone);
+  zonePath = "${cfg.directory}/${zone.origin}";
 in
 {
   networking = {
@@ -60,7 +61,7 @@ in
       transfer-source-v6 ${config.networking.ipv6Address};
     '';
     zones = {
-      "szp15.com" = {
+      ${zone.origin} = {
         master = isPrimary;
         file = zonePath;
         masters = lib.mkIf (!isPrimary) primaryAddresses;
