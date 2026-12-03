@@ -2,5 +2,9 @@
   "default": {
     "hash": "32117e8a282df7d2e4626be677d031fccc48885002156f773aad7cc9247d4d75",
     "serial": 2026120302
+  },
+  "local6Reverse": {
+    "hash": "cc40eb5299de8bbad8205107dfddaea4ee0a0292b821955109ea9ae51b2c7703",
+    "serial": 2026120303
   }
 }
