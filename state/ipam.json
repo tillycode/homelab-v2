@@ -82,7 +82,12 @@
         }
       },
       "services": {
-        "cidr": "fdfe:3c59:ba97:1::/64"
+        "cidr": "fdfe:3c59:ba97:1::/64",
+        "children": {
+          "bind": {
+            "cidr": "fdfe:3c59:ba97:1::2/128"
+          }
+        }
       }
     }
   }
