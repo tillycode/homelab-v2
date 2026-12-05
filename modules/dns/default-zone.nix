@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cidr = (builtins.head config.ipam.local6.cidrs).cidr;
+  cidr = (builtins.head config.ipam.local6.pools).cidr;
   parts = lib.splitString "/" cidr;
   prefixLength = lib.toInt (lib.last parts);
 

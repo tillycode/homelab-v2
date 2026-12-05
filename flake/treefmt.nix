@@ -17,6 +17,8 @@
           ".cursorignore"
           ".zedignore"
           "*.crt"
+          "**/py.typed"
+          "**/.gitkeep"
         ];
 
         # json, md

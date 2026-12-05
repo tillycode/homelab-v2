@@ -1,17 +1,16 @@
 {
   lib,
-  flakeLib,
   config,
   self,
   ...
 }:
 let
-  leafType =
+  requestType =
     parentState:
     lib.types.submodule (
       { name, config, ... }:
       let
-        state = (parentState.children or { }).${name} or { };
+        state = parentState.children.${name} or { };
       in
       {
         options = {
@@ -21,7 +20,7 @@ let
             description = "The prefix length of the IP assignment.";
           };
           children = lib.mkOption {
-            type = lib.types.attrsOf (leafType state);
+            type = lib.types.attrsOf (requestType state);
             visible = "shallow";
             default = { };
             description = "IP assignments.";
@@ -50,9 +49,7 @@ let
             // lib.optionalAttrs (config.children != { }) {
               children = lib.mapAttrs (name: x: x.output) config.children;
             };
-          cidr =
-            state.cidr
-              or (throw "Missing IPAM assignment for ${name}. Run 'lab ipam' and add state/ipam.json to Git.");
+          cidr = state.cidr or (throw "Missing IPAM assignment for ${name}. Run 'lab state apply'.");
           ip = builtins.head (lib.splitString "/" config.cidr);
         };
       }
@@ -93,9 +90,9 @@ let
     }
   );
 
-  stateFile = "${self}/state/ipam.json";
+  stateFile = "${self}/states/ipam.toml";
   rootState = lib.optionalAttrs (builtins.pathExists stateFile) (
-    builtins.fromJSON (builtins.readFile stateFile)
+    fromTOML (builtins.readFile stateFile)
   );
 
   poolType = lib.types.submodule (
@@ -105,13 +102,20 @@ let
     in
     {
       options = {
-        cidrs = lib.mkOption {
+        type = lib.mkOption {
+          type = lib.types.enum [
+            "ipv4"
+            "ipv6"
+          ];
+          description = "IP address type.";
+        };
+        pools = lib.mkOption {
           type = lib.types.listOf (lib.types.coercedTo lib.types.str (cidr: { inherit cidr; }) cidrType);
           default = [ ];
           description = "IP pools.";
         };
         children = lib.mkOption {
-          type = lib.types.attrsOf (leafType state);
+          type = lib.types.attrsOf (requestType state);
           default = { };
           description = "IP assignments.";
         };
@@ -123,12 +127,19 @@ let
       };
       config = {
         output = {
-          cidrs = lib.map (x: x.output) config.cidrs;
+          inherit (config) type;
+          pools = lib.map (x: x.output) config.pools;
           children = lib.mapAttrs (name: x: x.output) config.children;
         };
       };
     }
   );
+
+  pythonPackages = ps: [
+    ps.click
+    ps.pydantic
+    ps.tomli-w
+  ];
 in
 {
   options.ipam = lib.mkOption {
@@ -138,30 +149,24 @@ in
   };
 
   config = {
-    perSystem = {
-      devshell.python.packages = ps: [
-        (ps.callPackage (
-          {
-            mkPythonEditablePackage,
-            lab-cli,
-            pydantic,
-          }:
-          mkPythonEditablePackage {
-            pname = "ipam";
-            version = "0.1.0";
-            root = "$PRJ_ROOT/${flakeLib.path.relativeToProjectRoot ../.}";
-            dependencies = [
-              lab-cli
-              pydantic
-            ];
-            entry-points."lab_cli.plugins" = {
-              ipam = "ipam";
-            };
-          }
-        ) { })
-      ];
+    perSystem = { pkgs, ... }: {
+      devshell.python.packages = pythonPackages;
+      states."ipam.toml" = { manifest, ... }: {
+        description = "IP address assignments";
+        manifest = lib.mapAttrs (name: pool: pool.output) config.ipam;
+        source =
+          pkgs.runCommandLocal "ipam.toml"
+            {
+              nativeBuildInputs = [
+                (pkgs.python3.withPackages pythonPackages)
+              ];
+              manifest = builtins.toJSON manifest;
+              passAsFile = [ "manifest" ];
+            }
+            ''
+              python3 ${toString ./ipam_generator.py} --state ${stateFile} --manifest "$manifestPath" >"$out"
+            '';
+      };
     };
-
-    flake.passthru.ipam = lib.mapAttrs (name: pool: pool.output) config.ipam;
   };
 }
