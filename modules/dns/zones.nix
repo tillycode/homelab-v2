@@ -6,17 +6,12 @@
   ...
 }:
 let
-  stateFile = "${self}/state/dns-serial.json";
-  serials = lib.optionalAttrs (builtins.pathExists stateFile) (
-    builtins.fromJSON (builtins.readFile stateFile)
-  );
+  stateFile = "${self}/states/dns-serial.toml";
+  states = lib.optionalAttrs (builtins.pathExists stateFile) (fromTOML (builtins.readFile stateFile));
   bindIp = config.ipam.local6.children.services.children.bind.ip;
 
   zoneType = lib.types.submodule (
     { name, config, ... }:
-    let
-      state = serials.${name} or { };
-    in
     {
       imports = inputs.dns.lib.types.zone.getSubModules;
 
@@ -28,9 +23,15 @@ let
       options.__toString = lib.mkOption {
         apply = _: (inputs.dns.lib.evalZone config.origin { }).__toString;
       };
+      options.hash = lib.mkOption {
+        type = lib.types.str;
+        readOnly = true;
+        internal = true;
+      };
       config = {
         useOrigin = true;
         TTL = 5 * 60; # 5m
+        hash = hashZone config;
 
         SOA = {
           nameServer = "ns1";
@@ -44,9 +45,9 @@ let
           ttl = 60 * 60; # 1h
           serial =
             assert lib.assertMsg (
-              state ? "serial" && state.hash or "" == hashZone config
-            ) "Zone content has changed. Run 'lab dns serial' to update the serial.";
-            state.serial;
+              states.${name}.hash or null == config.hash
+            ) "Zone content has changed. Run 'lab state apply' to update the serial.";
+            states.${name}.serial;
         };
 
         NS = [ "ns1" ];
@@ -76,7 +77,20 @@ in
     };
   };
 
-  config.flake.passthru.zones = lib.mapAttrs (name: zone: {
-    hash = hashZone zone;
-  }) config.zones;
+  config.perSystem = { pkgs, ... }: {
+    states."dns-serial.toml" = { manifest, ... }: {
+      description = "DNS zone serials";
+      manifest = lib.mapAttrs (name: zone: { inherit (zone) hash; }) config.zones;
+      source = (pkgs.formats.toml { }).generate "dns-serial.toml" (
+        lib.mapAttrs (name: zone: {
+          inherit (zone) hash;
+          serial =
+            if states.${name}.hash or null == zone.hash then
+              states.${name}.serial
+            else
+              states.${name}.serial or 2100000000 + 1;
+        }) manifest
+      );
+    };
+  };
 }
