@@ -2,7 +2,6 @@
   inputs,
   self,
   lib,
-  getSystem,
   ...
 }@args:
 let
@@ -173,15 +172,13 @@ let
 
   homeProfiles = (self.lib.listModules ../home);
 
-  nixosModules =
-    lib.attrValues (lib.filterAttrs (x: _: !(lib.hasPrefix "clan-" x)) self.nixosModules)
-    ++ [
-      inputs.preservation.nixosModules.default
-      inputs.disko.nixosModules.default
-      inputs.home-manager.nixosModules.default
-      inputs.sops-nix.nixosModules.default
-      inputs.niks3.nixosModules.default
-    ];
+  nixosModules = lib.attrValues self.nixosModules ++ [
+    inputs.preservation.nixosModules.default
+    inputs.disko.nixosModules.default
+    inputs.home-manager.nixosModules.default
+    inputs.sops-nix.nixosModules.default
+    inputs.niks3.nixosModules.default
+  ];
   nixosSpecialArgs = {
     inherit
       self
@@ -191,36 +188,11 @@ let
       ;
     flakeConfig = args.config;
   };
-  nodes = [
-    "router"
-    "hasee01"
-    "hasee02"
-    "hasee03"
-    "hgh0"
-    "desktop"
-    "laptop"
-    "sjc1"
-    "lax0"
-    "hkg0"
-    "hkg1"
-  ];
 in
 {
-  config = {
-    # To make nixos-anywhere work on lax0, please turn on swapfile before kexec,
-    # and manually turn on zramswap and increase
-    # writable nix store size before the disko phase.
-    #
-    #     mount -o remount,size=70% -t tmpfs tmpfs /nix/.rw-store
-    #     modprobe zram
-    #     zramctl /dev/zram0 --algorithm zstd --size 800000KiB
-    #     mkswap -U clear /dev/zram0
-    #     swapon --discard --priority 100 /dev/zram0
-    #
-    clan.machines = lib.genAttrs nodes (name: {
-      imports = nixosModules ++ self.lib.mkImports profiles.nixos.${name};
-    });
+  perHostModule = lib.mapAttrs (name: host: {
+    imports = nixosModules ++ self.lib.mkImports profiles.nixos.${name};
+  }) (lib.filterAttrs (name: host: host.class == "nixos") args.config.inventory.hosts);
 
-    clan.specialArgs = nixosSpecialArgs;
-  };
+  nixosSpecialArgs = nixosSpecialArgs;
 }

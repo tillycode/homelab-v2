@@ -29,6 +29,7 @@ in
     };
 
   nixosSuites.base = { config, ... }: {
-    nixpkgs.pkgs = withSystem config.nixpkgs.hostPlatform.system (x: x.pkgs);
+    imports = [ inputs.nixpkgs.nixosModules.readOnlyPkgs ];
+    nixpkgs.pkgs = withSystem config.hardware.facter.report.system (x: x.pkgs);
   };
 }

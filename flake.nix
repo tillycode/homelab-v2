@@ -13,7 +13,8 @@
     blank.url = "path:blank";
     blank.flake = false;
 
-    flake-parts.follows = "clan-core/flake-parts";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
 
     flake-utils.url = "github:numtide/flake-utils";
     flake-utils.inputs.systems.follows = "systems";
@@ -23,6 +24,11 @@
     dns.inputs.flake-utils.follows = "flake-utils";
 
     import-tree.url = "github:denful/import-tree";
+
+    deploy-rs.url = "github:serokell/deploy-rs?ref=v1.0.0";
+    deploy-rs.inputs.nixpkgs.follows = "blank";
+    deploy-rs.inputs.flake-compat.follows = "blank";
+    deploy-rs.inputs.utils.follows = "flake-utils";
 
     # flake modules
 
@@ -40,22 +46,18 @@
 
     preservation.url = "github:nix-community/preservation";
 
-    disko.follows = "clan-core/disko";
+    disko.url = "github:nix-community/disko";
+    disko.inputs.nixpkgs.follows = "blank";
 
     home-manager.url = "github:nix-community/home-manager?ref=release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
-    sops-nix.follows = "clan-core/sops-nix";
+    sops-nix.url = "github:Mic92/sops-nix";
+    sops-nix.inputs.nixpkgs.follows = "blank";
 
     niks3.url = "github:Mic92/niks3";
     niks3.inputs.nixpkgs.follows = "nixpkgs";
     niks3.inputs.treefmt-nix.follows = "blank";
-
-    # frameworks
-    clan-core.url = "https://git.clan.lol/clan/clan-core/archive/26.05.tar.gz";
-    clan-core.inputs.nixpkgs.follows = "nixpkgs";
-    clan-core.inputs.systems.follows = "systems";
-    clan-core.inputs.treefmt-nix.follows = "blank";
   };
 
   outputs =
