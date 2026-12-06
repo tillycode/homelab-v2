@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   nixpkgs.overlays = [
     (final: prev: {
@@ -32,7 +33,11 @@
     })
   ];
 
-  nixosSuites.base = {
-    hardware.facter.detected.dhcp.enable = false;
+  nixosSuites.base = { config, ... }: {
+    hardware.facter = {
+      enable = true;
+      reportPath = "${self}/machines/${config.system.name}/facter.json";
+      detected.dhcp.enable = false;
+    };
   };
 }
