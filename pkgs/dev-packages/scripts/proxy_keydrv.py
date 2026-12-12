@@ -17,7 +17,13 @@ import yaml
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from pydantic import Base64Bytes, BaseModel, ConfigDict, Field
+from pydantic import (
+    Base64Bytes,
+    BaseModel,
+    ConfigDict,
+    # Fixed in Pydantic 2.14.0
+    Field,  # pyright: ignore[reportUnknownVariableType]
+)
 
 
 class Server(BaseModel):

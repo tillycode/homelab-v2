@@ -55,7 +55,6 @@ let
         services.pipewire
         services.printing
         services.xfce
-        system.userborn-subs
         users.sun
         virtualization.podman
       ];

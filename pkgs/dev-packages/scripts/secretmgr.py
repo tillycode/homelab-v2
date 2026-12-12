@@ -1,4 +1,5 @@
 import argparse
+import asyncio
 import contextlib
 import os
 import sys
@@ -86,8 +87,14 @@ async def evaluate_flake(
             out_link,
             *args,
         )
-        with open(out_link) as f:
-            return FlakeEvaluationResult.model_validate_json(f.read())
+
+        def read(path: str) -> bytes:
+            with open(path, "rb") as f:
+                return f.read()
+
+        return FlakeEvaluationResult.model_validate_json(
+            await asyncio.to_thread(read, out_link)
+        )
     else:
         output = await run(
             "nix-instantiate",
@@ -120,7 +127,7 @@ def get_age_public_key(sops: YAMLValue) -> str | None:
     assert isinstance(sops, dict)
     age = sops.get("age", [])
     assert isinstance(age, list)
-    if not len(age) == 1:
+    if len(age) != 1:
         return None
     age_item = age[0]
     assert isinstance(age_item, dict)
@@ -406,7 +413,7 @@ def plan_sync_secrets(
     source_secrets: dict[str, SourceSecrets],
     host_secrets: dict[str, HostSecrets],
     root: Path,
-) -> Generator[Action, None, None]:
+) -> Generator[Action]:
     sources_to_decrypt: set[str] = set()
     hosts_to_encrypt: dict[str, str] = {}
     hosts_to_delete: dict[str, str] = {}

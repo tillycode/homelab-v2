@@ -1,8 +1,8 @@
 diff --git a/redirect_linux.go b/redirect_linux.go
-index 0a24811..b93fc6b 100644
+index bbe1513..940cd8e 100644
 --- a/redirect_linux.go
 +++ b/redirect_linux.go
-@@ -152,8 +152,10 @@ func (r *autoRedirect) Start() error {
+@@ -176,8 +176,10 @@ func (r *autoRedirect) Start() error {
  	}
  	if r.customRedirectPortFunc != nil {
  		r.customRedirectPort = r.customRedirectPortFunc()
@@ -14,16 +14,16 @@ index 0a24811..b93fc6b 100644
  		var listenAddr netip.Addr
  		if runtime.GOOS == "android" {
  			listenAddr = netip.AddrFrom4([4]byte{127, 0, 0, 1})
-@@ -162,7 +164,7 @@ func (r *autoRedirect) Start() error {
+@@ -186,7 +188,7 @@ func (r *autoRedirect) Start() error {
  		} else {
  			listenAddr = netip.IPv4Unspecified()
  		}
 -		server := newRedirectServer(r.ctx, r.handler, r.logger, listenAddr)
 +		server := newRedirectServer(r.ctx, r.handler, r.logger, listenAddr, uint16(r.customRedirectPort))
  		if r.useNFTables && r.enableIPv6 && r.tunOptions.DNSModeOrDefault() == DNSModeHijack {
- 			server.packetHandler = r.handler
- 		}
-@@ -212,6 +214,9 @@ func (r *autoRedirect) Start() error {
+ 			dnsServers, dnsErr := r.tunOptions.Inet6DNSAddress()
+ 			if dnsErr != nil {
+@@ -244,6 +246,9 @@ func (r *autoRedirect) Start() error {
  			r.ownedNetworkMonitor = true
  		}
  		err = runInNetworkNamespace(r.tunOptions.NetNs, func() error {
@@ -33,17 +33,17 @@ index 0a24811..b93fc6b 100644
  			r.cleanupNFTables()
  			setupErr := r.setupNFTables()
  			if setupErr != nil {
-@@ -248,6 +253,9 @@ func (r *autoRedirect) Close() error {
+@@ -280,6 +285,9 @@ func (r *autoRedirect) Close() error {
  	}
  	if r.useNFTables {
  		_ = runInNetworkNamespace(r.tunOptions.NetNs, func() error {
 +			if r.tunOptions.DisableNetfilterSetup {
 +				return nil
 +			}
- 			r.restoreForwarding()
  			r.cleanupNFTables()
  			r.cleanupRedirectRoutes()
-@@ -265,6 +273,9 @@ func (r *autoRedirect) Close() error {
+ 			return nil
+@@ -295,6 +303,9 @@ func (r *autoRedirect) Close() error {
  
  func (r *autoRedirect) UpdateRouteAddressSet() {
  	if r.useNFTables {
@@ -54,11 +54,11 @@ index 0a24811..b93fc6b 100644
  		if err != nil {
  			r.logger.Error("update route address set: ", err)
 diff --git a/redirect_server.go b/redirect_server.go
-index 74978f7..2645b44 100644
+index ab81fef..2390b0a 100644
 --- a/redirect_server.go
 +++ b/redirect_server.go
-@@ -26,18 +26,20 @@ type redirectServer struct {
- 	packetHandler Handler
+@@ -29,18 +29,20 @@ type redirectServer struct {
+ 	udpNat        *UDPNat
  	logger        logger.Logger
  	listenAddr    netip.Addr
 +	listenPort    uint16
@@ -79,7 +79,7 @@ index 74978f7..2645b44 100644
  		connections: make(map[*net.TCPConn]struct{}),
  	}
  }
-@@ -46,7 +48,7 @@ func (s *redirectServer) Start() error {
+@@ -49,7 +51,7 @@ func (s *redirectServer) Start() error {
  	var listenConfig net.ListenConfig
  	// listenConfig.KeepAlive = C.TCPKeepAliveInitial
  	listenConfig.KeepAlive = 10 * time.Minute
@@ -103,7 +103,7 @@ index 604f598..7fc62a3 100644
  	_TXChecksumOffload bool
  
 diff --git a/tun_linux.go b/tun_linux.go
-index 32e660f..27b0c9a 100644
+index 20f2d07..0c8ee31 100644
 --- a/tun_linux.go
 +++ b/tun_linux.go
 @@ -150,6 +150,7 @@ func (t *NativeTun) configure(tunLink netlink.Link) error {

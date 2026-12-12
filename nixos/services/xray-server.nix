@@ -65,10 +65,8 @@ in
     };
   };
   systemd.services.xray = {
-    script = lib.mkForce ''
-      exec "${config.services.xray.package}/bin/xray" -confdir "$CREDENTIALS_DIRECTORY"
-    '';
     serviceConfig = {
+      ExecStart = lib.mkForce "${config.services.xray.package}/bin/xray -confdir \"\${CREDENTIALS_DIRECTORY}\"";
       LoadCredential = [
         "zinbounds.json:${config.sops.secrets."xray/inbounds.json".path}"
       ];
