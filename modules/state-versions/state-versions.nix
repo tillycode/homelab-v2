@@ -51,7 +51,7 @@ in
 
   config.perSystem = { pkgs, ... }: {
     states."state-versions.toml" = { manifest, ... }: {
-      description = "Configured IP pools";
+      description = "State Versions";
       manifest = builtins.mapAttrs (name: kind: {
         inherit (kind) defaultStateVersion;
         entries = builtins.attrNames kind.entries;
