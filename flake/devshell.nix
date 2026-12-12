@@ -3,6 +3,9 @@
     { config, pkgs, ... }:
     {
       devshell = {
+        python.packages = ps: [
+          pkgs.devPackages.scripts.editable
+        ];
         devshell.startup.pre-commit-hook.text = config.pre-commit.installationScript;
         devshell.packages = with pkgs; [
           # for deployment
