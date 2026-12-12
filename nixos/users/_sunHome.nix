@@ -79,10 +79,8 @@
   home.packages = with pkgs; [
     cilium-cli
     awscli2
-    minio-client
     code-cursor
     netease-cloud-music-gtk
-    minikube
     codex
   ];
   home.file.".claude".source = config.lib.file.mkOutOfStoreSymlink "${config.xdg.configHome}/claude";

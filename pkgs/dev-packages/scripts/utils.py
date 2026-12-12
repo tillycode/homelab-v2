@@ -77,7 +77,7 @@ class AsyncQueueIterator[T]:
 
 
 @contextlib.contextmanager
-def lock_file(path: Path) -> Generator[None, None, None]:
+def lock_file(path: Path) -> Generator[None]:
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, mode=0o644)
         os.close(fd)

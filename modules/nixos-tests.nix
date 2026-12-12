@@ -16,7 +16,7 @@ in
         default = { };
       };
 
-      config.checks = lib.optionalAttrs pkgs.stdenv.isLinux (
+      config.checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
         lib.mapAttrs (
           _: test:
           nixosLib.runTest (

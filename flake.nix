@@ -2,8 +2,7 @@
   description = "A very basic flake";
 
   inputs = {
-    nixpkgs.url = "https://nixos.org/channels/nixos-26.05/nixexprs.tar.xz";
-    nixpkgs-unstable.url = "https://nixos.org/channels/nixos-unstable/nixexprs.tar.xz";
+    nixpkgs.url = "https://nixos.org/channels/nixos-26.11/nixexprs.tar.zst";
 
     # libraries
 
@@ -49,7 +48,7 @@
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "blank";
 
-    home-manager.url = "github:nix-community/home-manager?ref=release-26.05";
+    home-manager.url = "github:nix-community/home-manager?ref=release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     sops-nix.url = "github:Mic92/sops-nix";

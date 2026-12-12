@@ -2,24 +2,18 @@
   config,
   lib,
   pkgs,
-  inputs,
   utils,
   ...
 }:
 let
   address = "fdfe:3c59:ba97:1::3";
   certDirectory = config.security.acme.certs."openbao.szp15.com".directory;
-  unstable = inputs.nixpkgs-unstable;
   cfg = config.services.openbao;
   secretsReplacement = utils.genJqSecretsReplacement {
     loadCredential = true;
   } cfg.settings "/run/openbao/openbao.hcl.json";
 in
 {
-  disabledModules = [ "services/security/openbao.nix" ];
-  imports = [
-    (unstable + "/nixos/modules/services/security/openbao.nix")
-  ];
   # Provision the OpenBao unseal key backed by TPM2 PKCS#11
   #
   #   tpm2 clear
