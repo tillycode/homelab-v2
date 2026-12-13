@@ -24,6 +24,11 @@
       default = { };
       description = "The hosts in the inventory";
     };
+    tags = lib.mkOption {
+      type = lib.types.lazyAttrsOf (lib.types.listOf lib.types.str);
+      default = { };
+      description = "Group of hosts in the inventory";
+    };
   };
 
   options.perHostModule = lib.mkOption {
@@ -36,6 +41,11 @@
     type = lib.types.attrsOf lib.types.raw;
     default = { };
     description = "Special arguments for nixosSystem";
+  };
+
+  config.inventory.tags = {
+    all = lib.attrNames config.inventory.hosts;
+    nixos = lib.attrNames (lib.filterAttrs (name: host: host.class == "nixos") config.inventory.hosts);
   };
 
   config.perHostModule = lib.mapAttrs (name: host: {
