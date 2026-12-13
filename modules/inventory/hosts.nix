@@ -22,4 +22,11 @@
     hkg0 = { };
     hkg1 = { };
   };
+
+  inventory.tags = {
+    desktop = [
+      "desktop"
+      "laptop"
+    ];
+  };
 }
