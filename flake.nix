@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "https://nixos.org/channels/nixos-26.11/nixexprs.tar.zst";
+    nixpkgs-unstable.url = "https://nixos.org/channels/nixos-unstable/nixexprs.tar.zst";
 
     # libraries
 
