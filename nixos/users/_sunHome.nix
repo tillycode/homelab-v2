@@ -92,5 +92,9 @@
   programs.opencode.enable = true;
   programs.claude-code.enable = true;
 
+  xdg.configFile."Yubico/u2f_keys".text = ''
+    sun:8MWEJYQ4qQ873TcXt51mmIHcRezLxrbLQTZQ3btnudaeclkLzppByyEbJhGjOmQcvQlLeSQJWFolSGGpyqSngQ==,6r6qzzHfuFJXxMe2MiEP2JbKwTC1IMQpYhtUWhA2ERcEmYcdOp3Efn0NV4CnrAb6MTEBIZy9d/tqbg5wdl18wg==,es256,+presence+pin
+  '';
+
   home.stateVersion = "23.11";
 }
