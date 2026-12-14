@@ -20,5 +20,8 @@ in
 
       It will be added to every NixOS.
     '';
+    desktop = mkNixosSuite "desktop" ''
+      Desktop NixOS configuration.
+    '';
   };
 }

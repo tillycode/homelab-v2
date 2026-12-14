@@ -1,9 +1,5 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 {
-  sops.secrets."user-password/sun" = {
-    neededForUsers = true;
-  };
-
   users.users.sun = {
     isNormalUser = true;
     uid = 1000;
@@ -12,7 +8,7 @@
       "wheel"
       "incus-admin"
     ];
-    hashedPasswordFile = config.sops.secrets."user-password/sun".path;
+    hashedPassword = "*";
     shell = pkgs.zsh;
   };
   users.groups.sun = {
