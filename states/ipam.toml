@@ -81,3 +81,6 @@ cidr = "fdfe:3c59:ba97:1::/64"
 
 [local6.children.services.children.bind]
 cidr = "fdfe:3c59:ba97:1::2/128"
+
+[local6.children.services.children.minecraft]
+cidr = "fdfe:3c59:ba97:1::/128"

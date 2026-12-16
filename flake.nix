@@ -57,6 +57,11 @@
 
     niks3.url = "github:Mic92/niks3";
     niks3.inputs.nixpkgs.follows = "nixpkgs";
+
+    nix-minecraft.url = "github:Infinidoge/nix-minecraft";
+    nix-minecraft.inputs.nixpkgs.follows = "nixpkgs";
+    nix-minecraft.inputs.flake-compat.follows = "blank";
+    nix-minecraft.inputs.systems.follows = "systems";
   };
 
   outputs =
