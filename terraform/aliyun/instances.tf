@@ -23,9 +23,10 @@ module "hgh0_security_group" {
       protocol = "tcp"
       cidrs    = ["0.0.0.0/0", "::/0"]
       ports = [
-        22,  # SSH
-        80,  # HTTP
-        443, # HTTPS
+        22,    # SSH
+        80,    # HTTP
+        443,   # HTTPS
+        25565, # Minecraft
       ]
     },
     {
