@@ -5,6 +5,14 @@
       type = lib.types.str;
       description = "The IP address of the minecraft server";
     };
+    options.domain = lib.mkOption {
+      type = lib.types.str;
+      description = ''
+        The domain name of the minecraft server.
+
+        Needed if you deployed the gateway.
+      '';
+    };
 
     config.assertions = [
       {
@@ -55,6 +63,7 @@
             symlinks = {
               "mods" = "${modpack}/mods";
               "dynmap/configuration.txt" = (pkgs.formats.yaml { }).generate "configuration.txt" {
+                webserver-bindaddress = config.ip;
                 deftemplatesuffix = "hires";
                 image-format = "jpg-q90";
                 smooth-lighting = true;
@@ -139,7 +148,11 @@
         networking.vip = [
           (if lib.hasInfix ":" config.ip then "${config.ip}/128" else "${config.ip}/32")
         ];
-        networking.firewall.allowedTCPPorts = [ port ];
+        networking.firewall.allowedTCPPorts = [
+          port
+          # dynmap port
+          8123
+        ];
 
         # ---------------------------------------------------------------------------
         # PERSISTENCE
@@ -153,5 +166,52 @@
           }
         ];
       };
+
+    config.roles.gateway.nixosModule = { pkgs, utils, ... }: {
+      services.caddy.virtualHosts."${config.domain}".extraConfig = ''
+        reverse_proxy ${if lib.hasInfix ":" config.ip then "[${config.ip}]" else config.ip}:8123
+      '';
+
+      systemd.services.minecraft-gate = {
+        description = "Minecraft Gate";
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          Restart = "always";
+          RestartSec = 5;
+          DynamicUser = true;
+          ExecStart = utils.escapeSystemdExecArgs [
+            (lib.getExe pkgs.gate)
+            "-c"
+            ((pkgs.formats.yaml { }).generate "config.yaml" {
+              config = {
+                bind = "[::]:25565";
+                lite = {
+                  enabled = true;
+                  routes = [
+                    {
+                      host = config.domain;
+                      backend = "${if lib.hasInfix ":" config.ip then "[${config.ip}]" else config.ip}:25565";
+                      fallback = {
+                        motd = ''
+                          §cServer is offline :-(
+                          §ePlease contact Ziping Sun.
+                        '';
+                        version = {
+                          name = "§cTry again later!";
+                          protocol = -1;
+                        };
+                      };
+                      modifyVirtualHost = true;
+                    }
+                  ];
+                };
+              };
+            })
+          ];
+        };
+      };
+
+      networking.firewall.allowedTCPPorts = [ 25565 ];
+    };
   };
 }

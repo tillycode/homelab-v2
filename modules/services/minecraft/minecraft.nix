@@ -6,6 +6,7 @@
 }:
 let
   inherit (config.ipam.local6.children.services.children.minecraft) ip;
+  domain = "mc.${config.zones.default.origin}";
 in
 {
   nixpkgs.overlays = [ inputs.nix-minecraft.overlay ];
@@ -13,11 +14,12 @@ in
 
   ipam.local6.children.services.children.minecraft = { };
   zones.default.subdomains."mc".AAAA = [ { address = ip; } ];
-  zones.local6Reverse = flakeLib.dns.mkLocal6Ptr ip "mc.${config.zones.default.origin}";
+  zones.local6Reverse = flakeLib.dns.mkLocal6Ptr ip domain;
 
   services.minecraft = {
     imports = [ config.serviceModules.minecraft ];
-    inherit ip;
+    inherit ip domain;
     roles.default.hosts = [ "desktop" ];
+    roles.gateway.hosts = [ "hgh0" ];
   };
 }
