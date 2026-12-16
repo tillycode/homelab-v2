@@ -2,6 +2,7 @@
   pkgs,
   profiles,
   config,
+  lib,
   ...
 }:
 {
@@ -92,9 +93,13 @@
   programs.opencode.enable = true;
   programs.claude-code.enable = true;
 
-  xdg.configFile."Yubico/u2f_keys".text = ''
-    sun:8MWEJYQ4qQ873TcXt51mmIHcRezLxrbLQTZQ3btnudaeclkLzppByyEbJhGjOmQcvQlLeSQJWFolSGGpyqSngQ==,6r6qzzHfuFJXxMe2MiEP2JbKwTC1IMQpYhtUWhA2ERcEmYcdOp3Efn0NV4CnrAb6MTEBIZy9d/tqbg5wdl18wg==,es256,+presence+pin
-  '';
+  xdg.configFile."Yubico/u2f_keys".text = lib.concatStringsSep ":" [
+    "sun"
+    # daily key
+    "Fj2xHv9d1pQ+HV5oDuqA+l9Owkpa+hLzmEL7Hpb9KBDQcYOnKO9fHMr9mR3BP33/stHXAwlHL9sMTcYs7JPupg==,5I0VSlSmSykuUuFkIr2OV36ROiYIeYgOSsded2HCZuT+73axJZPIZRL8ZYDEZknRRSJUQ4TdHdpJe2cvl+vMlg==,es256,+presence+pin,0S9nVYMP4AUglrjiYVA8APTR7x4mdN4hO4b/qNsrKQ1MPr4gsXglzFXWxdzlvQGqncSRfAzdLw8fqgnwffsAJBu2DkMgdykUQVg3Vx0Ac5E="
+    # backup key
+    "VzaKoxzWPBMCjWtkQtumecX00xFBBiMjONtRTm9eo8jxDp2G99S56RKx3Ptg0BZyoK6PUM15qV4/x6pEQJjytw==,QVv+bVCin/K9v7CzNfGIzIW29twtndtCxPsCQpzTk9eo9pdHIHLL7uxtM+Zi5bN1aBvBNsj3xSaq1x2qiPB9ag==,es256,+presence+pin,wlb8QpT7t7hRbxgc5XE855xWzjwGpWhtOX+c8/+4XNjgIyo3JyMZSfDJWt8WHiDAJkcL26OzrgzjADQuJV/rbiFFlH0nIHA5vhLQEuarzRw="
+  ];
 
   home.stateVersion = "23.11";
 }

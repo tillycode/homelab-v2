@@ -180,6 +180,11 @@ in
       };
     };
 
+    mkdocs.nav.ops = {
+      title = "Operations";
+      order = 10;
+    };
+
     mkdocs.generateOptionMarkdowns."flake-options.md" = options // {
       perSystem = (extendModules { prefix = [ "perSystem" ]; }).options;
       # dns.nix supplies the recursive subdomain schema
