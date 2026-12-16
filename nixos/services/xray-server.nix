@@ -7,6 +7,22 @@
 let
   domain = "${config.system.name}.eh578599.xyz";
   port = config.ports.xray-upstream;
+  ipsec = {
+    ip = config.systemd.network.networks."40-ipsec-vip".address or [ ];
+    network = "udp";
+    port = 4500;
+  };
+  # Freedom blocks private IPs by default, even when routed to direct.
+  ipsecOutbound = lib.optional (ipsec.ip != [ ]) {
+    protocol = "freedom";
+    tag = "ipsec";
+    settings.finalRules = [ (ipsec // { action = "allow"; }) ];
+  };
+  ipsecRule = lib.optional (ipsec.ip != [ ]) {
+    inherit (ipsec) ip network port;
+    user = "me";
+    outboundTag = "ipsec";
+  };
 in
 {
   services.caddy = {
@@ -50,8 +66,9 @@ in
           protocol = "blackhole";
           tag = "blocked";
         }
-      ];
-      routing.rules = [
+      ]
+      ++ ipsecOutbound;
+      routing.rules = ipsecRule ++ [
         {
           user = "me";
           outboundTag = "direct";
