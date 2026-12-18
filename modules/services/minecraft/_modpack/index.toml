@@ -1,8 +1,13 @@
 hash-format = "sha256"
 
 [[files]]
+file = "mods/architectury-api.pw.toml"
+hash = "848c49f2ead5e1e71d7be95d2d9e1cb992631faf91500b9c59e72d61afca33fd"
+metafile = true
+
+[[files]]
 file = "mods/carpet-tis-addition.pw.toml"
-hash = "5c0d7c628f33deacf8e385fa119e8a7a7b731d6e8993d7442930105e4f40ba70"
+hash = "a48745cead8969903fd2ac7585518670c602358eaf2d20140183f38b0ffac9c2"
 metafile = true
 
 [[files]]
@@ -17,17 +22,17 @@ metafile = true
 
 [[files]]
 file = "mods/dynmapforge.pw.toml"
-hash = "ca7d1f5bcde0322a9fd1646aa88cb4682f69eadcb27adfdba4e0f2cfb165ef51"
+hash = "bedbbd19845fc8064eeed0efdc312aa61d09c949a7249625f7e5aca940f056b2"
 metafile = true
 
 [[files]]
 file = "mods/fabric-api.pw.toml"
-hash = "687d9f69912b725a879bf3b4da8fb3f63eead93e4ce3e719c2be67d56b70c0b5"
+hash = "b2f2ef63febe17f277635827ca474e1aeae321e8a82bef78942116f95d00250a"
 metafile = true
 
 [[files]]
 file = "mods/ferrite-core.pw.toml"
-hash = "1ef554f7a8d5f7ed4bc21316e034eeef3430dc306012c0a706bd4c3e4ac253aa"
+hash = "98a1b693102afc64f47b0c45eba126f1febbed20825a13d5fb5daf5b952b356c"
 metafile = true
 
 [[files]]
@@ -46,6 +51,11 @@ hash = "a874985359eaa4317b3242136fe65b86207a6d5ab55e0b4aa8f37b90727f0487"
 metafile = true
 
 [[files]]
+file = "mods/rei.pw.toml"
+hash = "80cff4475a34b741b20946886bfbbebd079026e55da170615868ef45e7992ee9"
+metafile = true
+
+[[files]]
 file = "mods/servux.pw.toml"
-hash = "b6114e701544879f0049963e08f47b305c02c9203aad10b2f73f17e998245a36"
+hash = "f208e3bc8e4f8ef876f05ec14b0e3791834480494bf7b14dc00f3e4dbb312d50"
 metafile = true

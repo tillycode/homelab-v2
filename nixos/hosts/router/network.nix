@@ -194,6 +194,7 @@
   networking.firewall.extraForwardRules = ''
     iifname {"mesh-*", "cross-*", "svc"} accept
     iifname "lan" ip daddr {10.112.8.0/24, 10.112.10.0/24, 10.112.12.0/24} accept
+    iifname "lan" ip6 daddr {fdfe:3c59:ba97::/48} accept
     iifname "tailscale0" ip saddr 100.112.36.128/25 ip daddr 10.112.0.0/19 accept
   '';
 
