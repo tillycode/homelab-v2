@@ -7,6 +7,7 @@
       xfce = config.services.xserver.desktopManager.xfce;
       lightdm = config.services.xserver.displayManager.lightdm;
       gnome-keyring = config.services.gnome.gnome-keyring;
+      polkit = config.security.polkit;
     in
     {
       services.gnome.gnome-keyring.enable = true;
@@ -21,6 +22,9 @@
       };
 
       security.pam.services.login.u2f.enable = true;
+      security.pam.services.polkit-1 = lib.mkIf polkit.enable {
+        u2f.enable = true;
+      };
 
       security.pam.services.xfce4-screensaver = lib.mkIf (xfce.enable && xfce.enableScreensaver) {
         u2f.enable = true;
