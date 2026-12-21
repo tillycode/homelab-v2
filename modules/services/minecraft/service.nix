@@ -13,6 +13,13 @@
         Needed if you deployed the gateway.
       '';
     };
+    options.mapDomain = lib.mkOption {
+      type = lib.types.str;
+      default = config.domain;
+      description = ''
+        The domain name of the minecraft map server.
+      '';
+    };
 
     config.assertions = [
       {
@@ -168,10 +175,6 @@
       };
 
     config.roles.gateway.nixosModule = { pkgs, utils, ... }: {
-      services.caddy.virtualHosts."${config.domain}".extraConfig = ''
-        reverse_proxy ${if lib.hasInfix ":" config.ip then "[${config.ip}]" else config.ip}:8123
-      '';
-
       systemd.services.minecraft-gate = {
         description = "Minecraft Gate";
         wantedBy = [ "multi-user.target" ];
@@ -212,6 +215,12 @@
       };
 
       networking.firewall.allowedTCPPorts = [ 25565 ];
+    };
+
+    config.roles.map-gateway.nixosModule = {
+      services.caddy.virtualHosts."${config.mapDomain}".extraConfig = ''
+        reverse_proxy ${if lib.hasInfix ":" config.ip then "[${config.ip}]" else config.ip}:8123
+      '';
     };
   };
 }

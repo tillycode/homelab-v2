@@ -6,7 +6,8 @@ zones = {
       downloads = { name = "downloads", type = "CNAME", content = "szpio-cloudreve-storage.oss-cn-hangzhou.aliyuncs.com" }
       firefly   = { name = "firefly", type = "CNAME", content = "hgh0.nodes.szp.io" }
       login     = { name = "login", type = "CNAME", content = "hgh0.nodes.szp.io" }
-      mc        = { name = "mc", type = "CNAME", content = "hgh0.nodes.szp.io" }
+      mc        = { name = "mc", type = "CNAME", content = "router.nodes.szp.io" }
+      map       = { name = "map", type = "CNAME", content = "hgh0.nodes.szp.io" }
       "@"       = { name = "@", type = "CNAME", content = "hgh0.nodes.szp.io" }
     }
   }
