@@ -1,6 +1,6 @@
 { lib, inputs, ... }:
 {
-  nixosSuites.base =
+  suites.nixos.all =
     { config, ... }:
     {
       imports = [

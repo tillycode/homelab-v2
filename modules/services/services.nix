@@ -1,6 +1,6 @@
 { lib, config, ... }:
 let
-  hosts = lib.attrNames config.inventory.hosts;
+  hosts = lib.attrNames config.hosts;
   flakeConfig = config;
 in
 {
@@ -59,10 +59,10 @@ in
                           default = [ ];
                           apply =
                             hosts:
-                            lib.uniqueStrings (hosts ++ lib.concatMap (tag: flakeConfig.inventory.tags.${tag}) config.tags);
+                            lib.uniqueStrings (hosts ++ lib.concatMap (tag: flakeConfig.hostTags.${tag}) config.hostTags);
                           description = "The hosts to deploy the service on";
                         };
-                        tags = lib.mkOption {
+                        hostTags = lib.mkOption {
                           type = lib.types.listOf lib.types.str;
                           default = [ ];
                           description = "The tags of the hosts to deploy the service on";
@@ -108,20 +108,7 @@ in
       lib.asserts.checkAssertWarn service.assertions service.warnings (
         lib.zipAttrsWith (hostName: values: { imports = values; }) (
           lib.mapAttrsToList (
-            roleName: role:
-            lib.genAttrs role.hosts (
-              hostName:
-              let
-                host = config.inventory.hosts.${hostName};
-                inherit (host) class;
-              in
-              if class == "nixos" then
-                role.nixosModule
-              else if class == "darwin" then
-                role.darwinModule
-              else
-                throw "Unknown class ${class}"
-            )
+            roleName: role: lib.genAttrs role.hosts (hostName: role."${config.hosts.${hostName}.class}Module")
           ) service.roles
         )
       )

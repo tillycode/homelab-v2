@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (config.inventory) hosts;
+  inherit (config) hosts;
   hosts4 = config.ipam.local4.children.hosts.children;
   hosts6 = config.ipam.local6.children.hosts.children;
   hostSubdomain = "nodes.internal";
@@ -30,7 +30,7 @@ in
     ) hosts
   );
 
-  nixosSuites.base = { config, ... }: {
+  suites.nixos.all = { config, ... }: {
     options = {
       networking.ipv4Address = lib.mkOption {
         type = lib.types.str;

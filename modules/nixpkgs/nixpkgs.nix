@@ -28,7 +28,7 @@ in
       legacyPackages = pkgs;
     };
 
-  nixosSuites.base = { config, ... }: {
+  suites.nixos.all = { config, ... }: {
     imports = [ inputs.nixpkgs.nixosModules.readOnlyPkgs ];
     nixpkgs.pkgs = withSystem config.hardware.facter.report.system (x: x.pkgs);
   };

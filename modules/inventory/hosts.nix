@@ -1,5 +1,5 @@
 {
-  inventory.hosts = {
+  hosts = {
     router = { };
     hasee01 = { };
     hasee02 = { };
@@ -23,7 +23,7 @@
     hkg1 = { };
   };
 
-  inventory.tags = {
+  hostTags = {
     desktop = [
       "desktop"
       "laptop"

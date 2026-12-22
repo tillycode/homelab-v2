@@ -1,5 +1,5 @@
 {
-  nixosSuites.base =
+  suites.nixos.all =
     { lib, config, ... }:
     let
       user = config.users.users.acme;

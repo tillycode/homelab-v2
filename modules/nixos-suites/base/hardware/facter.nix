@@ -33,7 +33,7 @@
     })
   ];
 
-  nixosSuites.base = { config, ... }: {
+  suites.nixos.all = { config, ... }: {
     hardware.facter = {
       enable = true;
       reportPath = "${self}/machines/${config.system.name}/facter.json";

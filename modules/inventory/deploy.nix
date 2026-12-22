@@ -38,7 +38,7 @@
     }) self.nixosConfigurations;
   };
 
-  nixosSuites.base =
+  suites.nixos.all =
     { config, pkgs, ... }:
     {
       options.system.build.deploy-rs-activate = lib.mkOption {

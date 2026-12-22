@@ -6,14 +6,13 @@
 let
   flakeConfig = config;
 in
-
 {
   stateVersions.nixos = {
     defaultStateVersion = lib.trivial.release;
-    entries = lib.mapAttrs (name: entry: { }) config.inventory.hosts;
+    entries = lib.mapAttrs (name: entry: { }) config.hosts;
   };
 
-  nixosSuites.base = { config, ... }: {
+  suites.nixos.all = { config, ... }: {
     system.stateVersion = flakeConfig.stateVersions.nixos.entries.${config.system.name}.value;
   };
 }

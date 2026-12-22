@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  nixosSuites.desktop =
+  suites.nixos.desktop =
     { config, pkgs, ... }:
     let
       pam = config.security.pam.services;

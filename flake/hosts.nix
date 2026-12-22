@@ -191,7 +191,7 @@ in
 {
   perHostModule = lib.mapAttrs (name: host: {
     imports = nixosModules ++ self.lib.mkImports profiles.nixos.${name};
-  }) (lib.filterAttrs (name: host: host.class == "nixos") args.config.inventory.hosts);
+  }) (lib.filterAttrs (name: host: host.class == "nixos") args.config.hosts);
 
   nixosSpecialArgs = nixosSpecialArgs;
 }
