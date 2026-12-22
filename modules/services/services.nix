@@ -1,6 +1,5 @@
 { lib, config, ... }:
 let
-  hosts = lib.attrNames config.hosts;
   flakeConfig = config;
 in
 {
@@ -32,7 +31,7 @@ in
                   lib.mapNullable (host: {
                     role = name;
                     inherit host;
-                  }) (lib.findFirst (host: !builtins.elem host hosts) null role.hosts)
+                  }) (lib.findFirst (host: !flakeConfig.hosts ? ${host}) null role.hosts)
                 ) config.roles
               );
               numInstances = lib.count (x: x.name == config.name) (lib.attrValues flakeConfig.services);
@@ -102,13 +101,13 @@ in
     default = { };
   };
 
-  config.perHostModule = lib.zipAttrsWith (name: values: { imports = values; }) (
+  config.perHostModule = lib.zipAttrsWith (_: values: { imports = values; }) (
     lib.mapAttrsToList (
-      serviceName: service:
+      _: service:
       lib.asserts.checkAssertWarn service.assertions service.warnings (
-        lib.zipAttrsWith (hostName: values: { imports = values; }) (
+        lib.zipAttrsWith (_: values: { imports = values; }) (
           lib.mapAttrsToList (
-            roleName: role: lib.genAttrs role.hosts (hostName: role."${config.hosts.${hostName}.class}Module")
+            _: role: lib.genAttrs role.hosts (hostName: role."${config.hosts.${hostName}.class}Module")
           ) service.roles
         )
       )

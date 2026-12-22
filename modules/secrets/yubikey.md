@@ -37,16 +37,31 @@ Input the gnome-keyring password for the second prompt.
 ### Setup SSH
 
 ```bash
+# for daily used YubiKey (firmware 5.8.0)
 lugh -setup -config <(echo '
 identities:
 - name: ""
   algorithm: ssh-mldsa44-ed25519
   piv-slot: "9a"
   skip-touch: true
+- name: "legacy"
+  algorithm: ecdsa-sha2-nistp384
+  piv-slot: "83"
+  allow-non-pq: true
+  skip-touch: true
+- name: "signing"
+  algorithm: ssh-mldsa44-ed25519
+  piv-slot: "9c"
+')
+# for backup YubiKey
+lugh -setup -config <(echo '
+identities:
+- name: ""
+  algorithm: ssh-mldsa87-p384
+  piv-slot: "9a"
+  skip-touch: true
 ')
 ```
-
-The `-config ...` is to skip touch for SSH login. PIN verification is still required.
 
 ## Details
 

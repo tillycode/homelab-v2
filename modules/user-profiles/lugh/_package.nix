@@ -3,6 +3,8 @@
   lib,
   stdenv,
   buildGoModule,
+  buildPackages,
+  fetchurl,
   coreutils,
   darwin,
   pcsclite,
@@ -13,18 +15,32 @@
 
 let
   inherit (stdenv.hostPlatform) isDarwin isLinux;
+  # Follow upstream until nixpkgs provides Go 1.27.5 (NixOS/nixpkgs#599655).
+  # See https://nixpk.gs/pr-tracker.html?pr=599489.
+  buildGoModule' =
+    assert lib.assertMsg (lib.versionOlder buildPackages.go.version "1.27.5")
+      "go has been updated to 1.27.5, remove the override in ${./_package.nix}";
+    buildGoModule.override {
+      go = buildPackages.go.overrideAttrs {
+        version = "1.27.5";
+        src = fetchurl {
+          url = "https://go.dev/dl/go1.27.5.src.tar.gz";
+          hash = "sha256-cri6xmlmaxpycG8HA7q/iTbzFhg6/UzcR5rbKlmzR3k=";
+        };
+      };
+    };
 in
-buildGoModule {
+buildGoModule' {
   pname = "lugh";
-  version = "unstable";
+  version = "0-unstable-2026-12-20";
   src = fetchFromGitHub {
     owner = "igloo22225";
     repo = "lugh";
-    rev = "b315a0b958db5cc967a05fedfea391f22eb7c6d6d983ada792507d579322db9d";
-    hash = "sha256-alufpcAmLXeg2MUtnWcWzJ+YfXILMlCsX3OiywTIikk=";
+    rev = "4972d3535292fb99fba7cef35f7232a3fd7bb38c88551c695c84d8dd33008038";
+    hash = "sha256-L4W/N3LZ6H/8JeOsFlf/t7HJchUyliA9P6I6ZOrVRHc=";
   };
 
-  vendorHash = "sha256-WzQKkgZwDBsnzbveYQVJOq00TnnXcuLASNCfE7cvwzo=";
+  vendorHash = "sha256-gTSuJi4/2IH4eVhBtNNBNw7iLQRvWPxj0Hkt5S76X3k=";
 
   subPackages = [ "." ];
   env.CGO_ENABLED = 1;

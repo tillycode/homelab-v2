@@ -11,6 +11,8 @@
           # for deployment
           nixos-anywhere
           sops
+          age
+          age-plugin-yubikey
           ssh-to-age
           opentofu
           s5cmd

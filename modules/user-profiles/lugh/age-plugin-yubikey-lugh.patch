@@ -1,0 +1,13 @@
+diff --git a/src/key.rs b/src/key.rs
+index a67a704..feaaa31 100644
+--- a/src/key.rs
++++ b/src/key.rs
+@@ -199,7 +199,7 @@ fn hunt_agents() -> bool {
+                     interrupted = true;
+                 }
+             }
+-            Some("yubikey-agent" | "yubikey-agent.exe") => {
++            Some("yubikey-agent" | "yubikey-agent.exe" | "lugh" | "lugh.exe") => {
+                 // yubikey-agent releases all YubiKey locks when it receives a SIGHUP.
+                 match process.kill_with(Signal::Hangup) {
+                     Some(true) => {
