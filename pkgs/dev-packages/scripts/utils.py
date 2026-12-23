@@ -27,6 +27,11 @@ def get_root_directory() -> Path:
     return root
 
 
+def git_flake_ref(root: str | Path) -> str:
+    # A bare path passed to builtins.getFlake copies ignored files into the store.
+    return "git+" + Path(root).as_uri()
+
+
 async def run(
     *args: str,
     cwd: str | None = None,

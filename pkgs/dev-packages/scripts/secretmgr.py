@@ -15,7 +15,14 @@ from typing import Final, Protocol
 import yaml
 from pydantic import BaseModel, computed_field
 
-from .utils import asyncio_run, get_root_directory, lock_file, print_table, run
+from .utils import (
+    asyncio_run,
+    get_root_directory,
+    git_flake_ref,
+    lock_file,
+    print_table,
+    run,
+)
 
 SECRETMGR_EVAL_SCRIPT_PATH = os.path.join(
     os.path.dirname(__file__), "secretmgr-eval.nix"
@@ -77,7 +84,7 @@ async def evaluate_flake(
     root: Path,
     out_link: str | None = None,
 ) -> FlakeEvaluationResult:
-    args: list[str] = ["--argstr", "importPath", str(root)]
+    args: list[str] = ["--argstr", "importPath", git_flake_ref(root)]
     if out_link is not None:
         await run(
             "nix-build",

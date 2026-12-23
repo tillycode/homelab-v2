@@ -15,6 +15,7 @@ from .utils import (
     asyncio_run,
     escape_nix_string,
     get_root_directory,
+    git_flake_ref,
     lock_file,
     print_table,
     run,
@@ -62,10 +63,11 @@ async def evaluation(
         import_path,
     ]
     if root is not None:
+        flake_ref = escape_nix_string(git_flake_ref(root))
         args += [
             "--arg",
             "pkgs",
-            f"import ((builtins.getFlake {escape_nix_string(str(root))}).inputs.nixpkgs) {{}}",
+            f"import ((builtins.getFlake {flake_ref}).inputs.nixpkgs) {{}}",
         ]
     if predicate is not None:
         args += ["--arg", "predicate", predicate]
