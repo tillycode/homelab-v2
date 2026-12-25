@@ -93,7 +93,6 @@
     };
 
     devshell.python.packages = ps: [
-      # add commonly used package for IDE
       (ps.callPackage (
         {
           mkPythonEditablePackage,

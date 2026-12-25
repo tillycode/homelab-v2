@@ -3,10 +3,9 @@
   services.openssh.settings.X11Forwarding = true;
   services.openssh.hostKeys = [
     {
-      path = "/etc/ssh/ssh_host_ed25519_key";
-      type = "ed25519";
+      type = "mldsa44-ed25519";
+      path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
     }
-    # Note nixpkgs also adds mldsa44-ed25519. May need further consideration on adding this.
   ];
 
   services.openssh.extraConfig = ''
@@ -24,7 +23,7 @@
 
   preservation.preserveAt.default.files = [
     {
-      file = "/etc/ssh/ssh_host_ed25519_key";
+      file = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
       how = "symlink";
       configureParent = true;
     }

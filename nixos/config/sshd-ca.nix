@@ -17,16 +17,14 @@
   #
   #   host=router.nodes.szp15.com
   #   bao write -field=signed_key ssh-host-signer/sign/hostrole cert_type=host \
-  #     valid_principals="$host" public_key="$(ssh-keyscan -q -t rsa "$host" | cut -d" " -f2-)" |
-  #     ssh -T -e none "root@$host" "cat > /etc/ssh/ssh_host_rsa_key-cert.pub"
-  #   bao write -field=signed_key ssh-host-signer/sign/hostrole cert_type=host \
-  #     valid_principals="$host" public_key="$(ssh-keyscan -q -t ed25519 "$host" | cut -d" " -f2-)" |
-  #     ssh -T -e none "root@$host" "cat > /etc/ssh/ssh_host_ed25519_key-cert.pub"
+  #     valid_principals="$host" public_key="$(ssh-keyscan -q -t mldsa44-ed25519 "$host" | cut -d" " -f2-)" |
+  #     ssh -T -e none "root@$host" "cat > /etc/ssh/ssh_host_mldsa44_ed25519_key-cert.pub"
   #   ssh "root@$host" systemctl reload sshd
+  #
+  # TODO: We should migrate to spire-agent X509pop, and use spire to sign certs.
   services.openssh.extraConfig = ''
     TrustedUserCAKeys /etc/ssh/trusted-user-ca-keys
-    HostCertificate /etc/ssh/ssh_host_rsa_key-cert.pub
-    HostCertificate /etc/ssh/ssh_host_ed25519_key-cert.pub
+    HostCertificate /etc/ssh/ssh_host_mldsa44_ed25519_key-cert.pub
   '';
   programs.ssh.knownHosts.szp15-com = {
     certAuthority = true;
@@ -40,12 +38,7 @@
   '';
   preservation.preserveAt.default.files = [
     {
-      file = "/etc/ssh/ssh_host_rsa_key-cert.pub";
-      how = "symlink";
-      configureParent = true;
-    }
-    {
-      file = "/etc/ssh/ssh_host_ed25519_key-cert.pub";
+      file = "/etc/ssh/ssh_host_mldsa44_ed25519_key-cert.pub";
       how = "symlink";
       configureParent = true;
     }
