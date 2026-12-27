@@ -1,13 +1,13 @@
 name = "FerriteCore"
-filename = "ferritecore-7.1.3-fabric.jar"
+filename = "ferritecore-8.2.0-fabric.jar"
 side = "both"
 
 [download]
-url = "https://cdn.modrinth.com/data/uXXizFIs/versions/7KqeXPRS/ferritecore-7.1.3-fabric.jar"
+url = "https://cdn.modrinth.com/data/uXXizFIs/versions/Ii0gP3D8/ferritecore-8.2.0-fabric.jar"
 hash-format = "sha512"
-hash = "74487d6efa6e973914665d0fdf366156c47e26a0e52a492ec5d5b68d7ea331535fa2cb46eb95a8846e3b2f0318bbcfdff3885df0bfce1bc83696b211d95e9863"
+hash = "3210926a82eb32efd9bcebabe2f6c053daf5c4337eebc6d5bacba96d283510afbde646e7e195751de795ec70a2ea44fef77cb54bf22c8e57bb832d6217418869"
 
 [update]
 [update.modrinth]
 mod-id = "uXXizFIs"
-version = "7KqeXPRS"
+version = "Ii0gP3D8"

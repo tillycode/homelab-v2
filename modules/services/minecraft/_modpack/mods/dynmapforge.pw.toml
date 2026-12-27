@@ -1,13 +1,13 @@
 name = "Dynmap-Forge/Fabric"
-filename = "Dynmap-3.8-fabric-1.21.3.jar"
+filename = "Dynmap-3.8-fabric-1.21.11.jar"
 side = "both"
 
 [download]
 hash-format = "sha1"
-hash = "f2b0ddb2802db6c83460197e56fd2b290b65c300"
+hash = "9ea0215b2ba832856ac8977300e2194eb1c179db"
 mode = "metadata:curseforge"
 
 [update]
 [update.curseforge]
-file-id = 7460263
+file-id = 7460321
 project-id = 59433

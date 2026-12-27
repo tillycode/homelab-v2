@@ -36,7 +36,7 @@
         port = 25565;
         src = ./_modpack;
         modpack = pkgs.fetchPackwizModpack {
-          packHash = "sha256-fKr6SVorZTXbpcliaSwJprrhGN4OWafIEJwfZkVyp3g=";
+          packHash = "sha256-6DqmG2GxeuqYnLmLaHSzAxQ3TcvqMdgsI56BevMI0xs=";
           inherit src;
         };
 

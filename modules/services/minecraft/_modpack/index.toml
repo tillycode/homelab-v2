@@ -2,60 +2,60 @@ hash-format = "sha256"
 
 [[files]]
 file = "mods/architectury-api.pw.toml"
-hash = "848c49f2ead5e1e71d7be95d2d9e1cb992631faf91500b9c59e72d61afca33fd"
+hash = "ff1763afa21669a76a9ca65735944986ec4ef7a0d440b98ee2154aafa46356c8"
 metafile = true
 
 [[files]]
 file = "mods/carpet-tis-addition.pw.toml"
-hash = "a48745cead8969903fd2ac7585518670c602358eaf2d20140183f38b0ffac9c2"
+hash = "9210de9143950c2c94128e9989f5ab066f3c37435b292b57eaa4278f53caa674"
 metafile = true
 
 [[files]]
 file = "mods/carpet.pw.toml"
-hash = "13cd4e9e1d7a596072ce69a9bafd97e3f04bebc137d220ac062fe90968286453"
+hash = "de450bfc1e243b1e21f07b54278344e6075c198d32e57efc51cd3092b690a1f0"
 metafile = true
 
 [[files]]
 file = "mods/cloth-config.pw.toml"
-hash = "df15648dd4d4e27dd0c45ab4e78277c45886b77a698b129f4ce2d2bc337f7044"
+hash = "1c4e3192b8771992a47800cf297db5cfb2618d00ce4efe216bbcbc4ef4f07115"
 metafile = true
 
 [[files]]
 file = "mods/dynmapforge.pw.toml"
-hash = "bedbbd19845fc8064eeed0efdc312aa61d09c949a7249625f7e5aca940f056b2"
+hash = "a94c5147ec9a99c21411a6a45612f8c978867f65446dfee70bc716db8092d626"
 metafile = true
 
 [[files]]
 file = "mods/fabric-api.pw.toml"
-hash = "b2f2ef63febe17f277635827ca474e1aeae321e8a82bef78942116f95d00250a"
+hash = "2344610cf27ef03c56735743cc94ad46ea6088baa69b9474d37557f2df0c404d"
 metafile = true
 
 [[files]]
 file = "mods/ferrite-core.pw.toml"
-hash = "98a1b693102afc64f47b0c45eba126f1febbed20825a13d5fb5daf5b952b356c"
+hash = "816b735b2ad505476201800a99f527e61b392b712b9d20ca9edcce05f412fe87"
 metafile = true
 
 [[files]]
 file = "mods/krypton.pw.toml"
-hash = "c4e45594c8d1ab3dacc3b49142f16fb253178dd31d97cc917bf4a4d54f21e081"
+hash = "8f6e0157b42ba668c0ba9aa7eff94b3b91a8f58bcd357e574d70a7b160d4337c"
 metafile = true
 
 [[files]]
 file = "mods/lithium.pw.toml"
-hash = "df9d69dc784ef61e99064407952d34c294f62fe1155b5260f825bd9a82e2f3a2"
+hash = "8c7aec9e376eb3f10da62109594e1ac6b7bc92da8e9c080f8f8f5a736051f339"
 metafile = true
 
 [[files]]
-file = "mods/modernfix.pw.toml"
-hash = "a874985359eaa4317b3242136fe65b86207a6d5ab55e0b4aa8f37b90727f0487"
+file = "mods/modernfix-mvus.pw.toml"
+hash = "db026db2e6fb5b7f395646f39ccd40ed9b2937bf43e531335e103fcdae3b896c"
 metafile = true
 
 [[files]]
 file = "mods/rei.pw.toml"
-hash = "80cff4475a34b741b20946886bfbbebd079026e55da170615868ef45e7992ee9"
+hash = "cb00bcaaada2a0dabc324e2a73f06c6db54fe6a4deeba6e229cffb1306ca4b4f"
 metafile = true
 
 [[files]]
 file = "mods/servux.pw.toml"
-hash = "f208e3bc8e4f8ef876f05ec14b0e3791834480494bf7b14dc00f3e4dbb312d50"
+hash = "7c16e4d427b268ed5e96e9b65c3641a3c5ca77ad4fa5fae0dc1b94a5e6c87f70"
 metafile = true
