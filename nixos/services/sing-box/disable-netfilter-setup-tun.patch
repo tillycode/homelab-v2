@@ -1,8 +1,8 @@
 diff --git a/redirect_linux.go b/redirect_linux.go
-index bbe1513..940cd8e 100644
+index 3aada0e..2e5e97f 100644
 --- a/redirect_linux.go
 +++ b/redirect_linux.go
-@@ -176,8 +176,10 @@ func (r *autoRedirect) Start() error {
+@@ -177,8 +177,10 @@ func (r *autoRedirect) Start() error {
  	}
  	if r.customRedirectPortFunc != nil {
  		r.customRedirectPort = r.customRedirectPortFunc()
@@ -14,7 +14,7 @@ index bbe1513..940cd8e 100644
  		var listenAddr netip.Addr
  		if runtime.GOOS == "android" {
  			listenAddr = netip.AddrFrom4([4]byte{127, 0, 0, 1})
-@@ -186,7 +188,7 @@ func (r *autoRedirect) Start() error {
+@@ -187,7 +189,7 @@ func (r *autoRedirect) Start() error {
  		} else {
  			listenAddr = netip.IPv4Unspecified()
  		}
@@ -23,7 +23,7 @@ index bbe1513..940cd8e 100644
  		if r.useNFTables && r.enableIPv6 && r.tunOptions.DNSModeOrDefault() == DNSModeHijack {
  			dnsServers, dnsErr := r.tunOptions.Inet6DNSAddress()
  			if dnsErr != nil {
-@@ -244,6 +246,9 @@ func (r *autoRedirect) Start() error {
+@@ -245,6 +247,9 @@ func (r *autoRedirect) Start() error {
  			r.ownedNetworkMonitor = true
  		}
  		err = runInNetworkNamespace(r.tunOptions.NetNs, func() error {
@@ -33,7 +33,7 @@ index bbe1513..940cd8e 100644
  			r.cleanupNFTables()
  			setupErr := r.setupNFTables()
  			if setupErr != nil {
-@@ -280,6 +285,9 @@ func (r *autoRedirect) Close() error {
+@@ -281,6 +286,9 @@ func (r *autoRedirect) Close() error {
  	}
  	if r.useNFTables {
  		_ = runInNetworkNamespace(r.tunOptions.NetNs, func() error {
@@ -43,7 +43,7 @@ index bbe1513..940cd8e 100644
  			r.cleanupNFTables()
  			r.cleanupRedirectRoutes()
  			return nil
-@@ -295,6 +303,9 @@ func (r *autoRedirect) Close() error {
+@@ -296,6 +304,9 @@ func (r *autoRedirect) Close() error {
  
  func (r *autoRedirect) UpdateRouteAddressSet() {
  	if r.useNFTables {
@@ -54,7 +54,7 @@ index bbe1513..940cd8e 100644
  		if err != nil {
  			r.logger.Error("update route address set: ", err)
 diff --git a/redirect_server.go b/redirect_server.go
-index ab81fef..2390b0a 100644
+index 6f051b8..433b9d4 100644
 --- a/redirect_server.go
 +++ b/redirect_server.go
 @@ -29,18 +29,20 @@ type redirectServer struct {
@@ -103,10 +103,10 @@ index 604f598..7fc62a3 100644
  	_TXChecksumOffload bool
  
 diff --git a/tun_linux.go b/tun_linux.go
-index 20f2d07..0c8ee31 100644
+index 2801cc3..3be2c11 100644
 --- a/tun_linux.go
 +++ b/tun_linux.go
-@@ -150,6 +150,7 @@ func (t *NativeTun) configure(tunLink netlink.Link) error {
+@@ -158,6 +158,7 @@ func (t *NativeTun) configure(tunLink netlink.Link) error {
  		if len(t.options.Inet6Address) > 0 {
  			for _, address := range t.options.Inet6Address {
  				addr6, _ := netlink.ParseAddr(address.String())
@@ -114,7 +114,7 @@ index 20f2d07..0c8ee31 100644
  				err = netlink.AddrAdd(tunLink, addr6)
  				if err != nil && !errors.Is(err, unix.EEXIST) {
  					return E.Cause(err, "add address ", address)
-@@ -319,7 +320,7 @@ func (t *NativeTun) start() error {
+@@ -329,7 +330,7 @@ func (t *NativeTun) start() error {
  		return E.Cause(err, "set tun up")
  	}
  
@@ -123,16 +123,16 @@ index 20f2d07..0c8ee31 100644
  		return nil
  	}
  
-@@ -371,7 +372,7 @@ func (t *NativeTun) Close() error {
+@@ -381,7 +382,7 @@ func (t *NativeTun) Close() error {
  	if t.interfaceCallback != nil {
  		t.options.InterfaceMonitor.UnregisterCallback(t.interfaceCallback)
  	}
--	if t.options.EXP_ExternalConfiguration {
-+	if t.options.EXP_ExternalConfiguration || t.options.DisableNetfilterSetup {
+-	if t.options.FileDescriptor != 0 || t.options.EXP_ExternalConfiguration {
++	if t.options.FileDescriptor != 0 || t.options.EXP_ExternalConfiguration || t.options.DisableNetfilterSetup {
  		return common.Close(common.PtrOrNil(t.tunFile))
  	}
  	if t.options.DNSModeOrDefault() != DNSModeDisabled && t.options.NetNs == "" {
-@@ -571,7 +572,7 @@ func prefixToIPNet(prefix netip.Prefix) *net.IPNet {
+@@ -581,7 +582,7 @@ func prefixToIPNet(prefix netip.Prefix) *net.IPNet {
  func (t *NativeTun) UpdateRouteOptions(tunOptions Options) error {
  	if t.options.FileDescriptor > 0 {
  		return nil
