@@ -19,6 +19,10 @@
           "*.crt"
           "**/py.typed"
           "**/.gitkeep"
+
+          # go
+          "**/go.mod"
+          "**/go.sum"
         ];
 
         # json, md
@@ -68,6 +72,9 @@
           };
           includes = [ "*.zone" ];
         };
+
+        # go
+        programs.gofumpt.enable = true;
       };
     };
 }
