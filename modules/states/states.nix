@@ -55,7 +55,7 @@
         description = "State files";
       };
 
-      config.packages.next-state = pkgs.linkFarm "next-state" (
+      config.packages.state-manifest = pkgs.linkFarm "state-manifest" (
         (lib.mapAttrs' (name: state: lib.nameValuePair "states/${name}" state.source) (
           lib.filterAttrs (_: state: !state.disabled) config.states
         ))
@@ -80,7 +80,7 @@
             ];
           }
           ''
-            python ${toString ./lab_cli_state/reconcile.py} --root ${self} --drv-output ${config.packages.next-state}
+            python ${toString ./lab_cli_state/reconcile.py} --root ${self} --drv-output ${config.packages.state-manifest}
             touch $out
           '';
     }

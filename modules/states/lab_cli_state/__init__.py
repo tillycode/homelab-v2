@@ -14,12 +14,12 @@ def run_pass(*, write: bool, quiet: bool) -> bool:
     try:
         root = get_root_directory()
         with TemporaryDirectory() as tmp:
-            output = Path(tmp) / "next-state"
+            output = Path(tmp) / "state-manifest"
             subprocess.run(
                 [
                     "nix",
                     "build",
-                    ".#next-state",
+                    ".#state-manifest",
                     "--no-warn-dirty",
                     "--out-link",
                     output,
