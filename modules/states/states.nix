@@ -97,6 +97,9 @@
         {
           mkPythonEditablePackage,
           lab-cli,
+          click,
+          pydantic,
+          colorama,
         }:
         mkPythonEditablePackage {
           pname = "lab-cli-state";
@@ -104,9 +107,9 @@
           root = "$PRJ_ROOT/${flakeLib.path.relativeToProjectRoot ./.}";
           dependencies = [
             lab-cli
-            ps.click
-            ps.pydantic
-            ps.colorama
+            click
+            pydantic
+            colorama
           ];
           entry-points."lab_cli.plugins" = {
             lab-cli-state = "lab_cli_state";
