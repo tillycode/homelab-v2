@@ -1,12 +1,13 @@
+{ flakeLib, ... }:
 {
   nixpkgs.overlays = [
     (final: prev: {
-      sops-batch = final.callPackage (
+      sops-edit = final.callPackage (
         { buildGoModule }:
         buildGoModule {
-          pname = "sops-batch";
+          pname = "sops-edit";
           version = "0.1.0";
-          src = ./sops-batch;
+          src = ./sops-edit;
           vendorHash = "sha256-EyEaP+TNsRFA8hSJ7dsZfKiq83zZcxpt2W3IYWnF81Q=";
         }
       ) { };
@@ -18,8 +19,10 @@
       order = 0;
       source = ./yubikey.md;
     };
+
+    # TODO: remove this after testing
     devshell.devshell.packages = [
-      pkgs.sops-batch
+      pkgs.sops-edit
     ];
   };
 }
