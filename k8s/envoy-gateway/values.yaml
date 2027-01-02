@@ -1,6 +1,0 @@
-config:
-  envoyGateway:
-    extensionApis:
-      enableBackend: true
-
-kubernetesClusterDomain: hasee.internal
