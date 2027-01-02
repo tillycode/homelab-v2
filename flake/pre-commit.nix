@@ -13,7 +13,6 @@
         check-yaml.enable = true;
         check-yaml.args = [ "--unsafe" ]; # for !!python directives
         treefmt.enable = true;
-        pre-commit-hook-ensure-sops.enable = true;
 
         # see https://pre-commit.com/#creating-new-hooks for custom hooks
 

@@ -23,6 +23,7 @@ let
     user = "me";
     outboundTag = "ipsec";
   };
+  inherit (config.system) name;
 in
 {
   services.caddy = {
@@ -85,7 +86,7 @@ in
     serviceConfig = {
       ExecStart = lib.mkForce "${config.services.xray.package}/bin/xray -confdir \"\${CREDENTIALS_DIRECTORY}\"";
       LoadCredential = [
-        "zinbounds.json:${config.sops.secrets."xray/inbounds.json".path}"
+        "zinbounds.json:${config.sops.secrets."xray/${name}/inbounds.json".path}"
       ];
     };
   };
@@ -93,7 +94,7 @@ in
   # ---------------------------------------------------------------------------
   # SECRETS
   # ---------------------------------------------------------------------------
-  sops.genSecrets."xray/inbounds.json" = {
+  sops.genSecrets."xray/${name}/inbounds.json" = {
     script = [
       "${pkgs.devPackages.scripts.editable}/bin/proxy-keydrv"
       "gen-server"
@@ -106,7 +107,7 @@ in
     ];
     input = "proxy/settings.yaml";
   };
-  sops.secrets."xray/inbounds.json" = {
+  sops.secrets."xray/${name}/inbounds.json" = {
     reloadUnits = [ "xray.service" ];
   };
 }

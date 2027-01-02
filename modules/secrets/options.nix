@@ -1,4 +1,9 @@
-{ lib, flake-parts-lib, ... }:
+{
+  lib,
+  flake-parts-lib,
+  config,
+  ...
+}:
 let
   inherit (lib) types mkOption;
   keyType = types.attrTag {
@@ -103,6 +108,7 @@ let
       tag = lib.head (lib.attrNames key);
     in
     key.${tag} // { type = tag; };
+  flakeConfig = config;
 in
 {
   options.perSystem = flake-parts-lib.mkPerSystemOption (
@@ -141,6 +147,10 @@ in
           ];
         }
       );
+
+      config.secrets.hosts = lib.mapAttrs (name: _: {
+        secrets = lib.attrNames flakeConfig.flake.nixosConfigurations.${name}.config.sops.secrets;
+      }) flakeConfig.hosts;
     }
   );
 }
