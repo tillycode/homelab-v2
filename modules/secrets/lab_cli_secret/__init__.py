@@ -2,7 +2,8 @@ import fcntl
 import itertools
 import os
 import subprocess
-from contextlib import ExitStack
+from collections.abc import Generator
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,7 +13,17 @@ from lab_cli import cli
 from lab_cli.utils import get_root_directory
 from prompt_toolkit.shortcuts import confirm
 
-from .reconcile import DiffState, PromptAction, Reconciler, SecretFileDiff
+from .reconcile import (
+    Action,
+    Context,
+    DiffState,
+    Manifest,
+    PromptAction,
+    Reconciler,
+    SecretFileDiff,
+    SopsAction,
+    SourceSecretFile,
+)
 
 
 @cli.group()
@@ -42,22 +53,22 @@ def print_file_diffs(entry: str, diffs: dict[str, SecretFileDiff], width: int) -
     click.echo()
 
 
-def reconcile(
-    *,
-    apply: bool = False,
-    quiet: bool = False,
-    yes: bool = False,
-) -> bool:
-    root = get_root_directory()
-    with TemporaryDirectory() as tmp, ExitStack() as stack:
-        if apply:
-            lock = os.open(root / "secrets", os.O_RDONLY | os.O_DIRECTORY)
-            stack.callback(os.close, lock)
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError as exc:
-                raise click.ClickException("Another secret apply is running.") from exc
+@contextmanager
+def lock_secrets(root: Path) -> Generator[None]:
+    lock = os.open(root / "secrets", os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as exc:
+        raise click.ClickException("Another secret edit is running.") from exc
+    else:
+        yield
+    finally:
+        os.close(lock)
 
+
+@contextmanager
+def build_manifest(root: Path) -> Generator[Path]:
+    with TemporaryDirectory() as tmp:
         manifest_path = Path(tmp) / "secret-manifest"
         subprocess.run(
             [
@@ -71,6 +82,28 @@ def reconcile(
             cwd=root,
             check=True,
         )
+        yield manifest_path
+
+
+def apply_actions(actions: list[Action], context: Context) -> None:
+    for action in actions:
+        if isinstance(action, PromptAction):
+            action.apply(context)
+            click.echo()
+        else:
+            click.echo(action.description())
+            action.apply(context)
+
+
+def reconcile(
+    *,
+    apply: bool = False,
+    quiet: bool = False,
+    yes: bool = False,
+) -> bool:
+    root = get_root_directory()
+    lock = lock_secrets(root) if apply else nullcontext()
+    with lock, build_manifest(root) as manifest_path:
         try:
             diffs, plan = Reconciler(root, manifest_path).plan()
             if not diffs.sources and not diffs.hosts:
@@ -109,13 +142,7 @@ def reconcile(
             else:
                 if not yes and not confirm("Continue?"):
                     raise click.exceptions.Exit(2)
-                for action in plan.actions:
-                    if isinstance(action, PromptAction):
-                        action.apply(plan.context)
-                        click.echo()
-                    else:
-                        click.echo(action.description())
-                        action.apply(plan.context)
+                apply_actions(plan.actions, plan.context)
             return False
         except (OSError, ValueError) as exc:
             raise click.ClickException(str(exc)) from exc
@@ -137,3 +164,53 @@ def show(quiet: bool) -> None:
 def apply(quiet: bool, yes: bool) -> None:
     """Apply pending changes to the secrets."""
     reconcile(apply=True, quiet=quiet, yes=yes)
+
+
+@secret.command()
+@click.argument("key", required=True, help="The secret key to edit.")
+def edit(key: str) -> None:
+    """Edit one secret."""
+    root = get_root_directory()
+    with lock_secrets(root), build_manifest(root) as manifest_path:
+        try:
+            manifest = Manifest.model_validate_json(manifest_path.read_bytes())
+            secret = manifest.secrets.get(key)
+            if secret is None:
+                raise ValueError(f"Secret '{key}' not found.")
+            if secret.compute is not None:
+                raise ValueError(
+                    f"Secret '{key}' is computed. Edit '{secret.compute.input}' instead."
+                )
+
+            name, local_key = key.split("/", 1)
+            path = root / "secrets" / "sources" / f"{name}.yaml"
+            source = SourceSecretFile.load(path) if path.is_file() else None
+            if source is not None and source.keys != manifest.keys:
+                raise ValueError(
+                    "Source recipients changed. Run 'lab secret apply' first."
+                )
+
+            actions = list[Action]()
+            if source is not None and local_key in source.secrets:
+                actions.append(
+                    SopsAction(
+                        f"source {name}",
+                        path=manifest.path,
+                        old_content=source.content,
+                        read={local_key: key},
+                    ),
+                )
+            actions += [
+                PromptAction(key, secret.prompt, edit=True),
+                SopsAction(
+                    f"source {name}",
+                    path=manifest.path,
+                    destination=path,
+                    old_content=source.content if source else None,
+                    keys=None if source else manifest.keys,
+                    write={local_key: key},
+                ),
+            ]
+            apply_actions(actions, Context(values={}, versions={}))
+        except (OSError, ValueError) as exc:
+            raise click.ClickException(str(exc)) from exc

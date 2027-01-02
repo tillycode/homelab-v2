@@ -4,6 +4,7 @@ import re
 import subprocess
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Collection
+from contextlib import ExitStack
 from dataclasses import KW_ONLY, dataclass
 from dataclasses import field as dataclass_field
 from enum import IntEnum
@@ -14,7 +15,10 @@ from tempfile import TemporaryDirectory
 from typing import Annotated, Literal, Self, TypeGuard
 
 import yaml
-from prompt_toolkit import prompt
+from prompt_toolkit import PromptSession
+from prompt_toolkit.formatted_text import FormattedText
+from prompt_toolkit.input import create_input
+from prompt_toolkit.output import create_output
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -451,17 +455,37 @@ class RemoveAction(Action):
 class PromptAction(Action):
     key: str
     prompt: SecretPromptOptions
+    _: KW_ONLY
+    edit: bool = False
 
     def description(self) -> str:
         return f"Prompting for {self.key}"
 
     def apply(self, context: Context) -> None:
-        result = prompt(
-            f"Enter value for {self.key}:\n",
-            is_password=True,
-            multiline=self.prompt.multiline,
-        )
-        context.values[self.key] = result
+        default = context.values.get(self.key) if self.edit else None
+        if isinstance(default, bytes):
+            default = default.decode()
+
+        with ExitStack() as stack:
+            if self.edit:
+                tty_in = stack.enter_context(open("/dev/tty", "r", encoding="utf-8"))
+                tty_out = stack.enter_context(open("/dev/tty", "w", encoding="utf-8"))
+                session = PromptSession[str](
+                    input=create_input(stdin=tty_in),
+                    output=create_output(stdout=tty_out),
+                    erase_when_done=True,
+                )
+            else:
+                session = PromptSession[str]()
+
+            prefix = ("ansibrightblack", "> ")
+            context.values[self.key] = session.prompt(
+                FormattedText([("bold", f"Enter value for {self.key}:\n"), prefix]),
+                is_password=default is None,
+                default=default or "",
+                multiline=self.prompt.multiline or "\n" in (default or ""),
+                prompt_continuation=FormattedText([prefix]),
+            )
 
 
 class DiffState(IntEnum):
