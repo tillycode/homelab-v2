@@ -14,15 +14,40 @@
     })
   ];
 
-  perSystem = { pkgs, ... }: {
+  perSystem = {
     mkdocs.nav.ops.children.yubikey = {
       order = 0;
       source = ./yubikey.md;
     };
 
-    # TODO: remove this after testing
-    devshell.devshell.packages = [
-      pkgs.sops-edit
+    devshell.python.packages = ps: [
+      (ps.callPackage (
+        {
+          mkPythonEditablePackage,
+          lab-cli,
+          click,
+          colorama,
+          pyyaml,
+          pydantic,
+          prompt-toolkit,
+        }:
+        mkPythonEditablePackage {
+          pname = "lab-cli-secret";
+          version = "0.1.0";
+          root = "$PRJ_ROOT/${flakeLib.path.relativeToProjectRoot ./.}";
+          dependencies = [
+            lab-cli
+            click
+            colorama
+            pyyaml
+            pydantic
+            prompt-toolkit
+          ];
+          entry-points."lab_cli.plugins" = {
+            lab-cli-secret = "lab_cli_secret";
+          };
+        }
+      ) { })
     ];
   };
 }

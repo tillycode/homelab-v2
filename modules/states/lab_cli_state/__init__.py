@@ -37,9 +37,7 @@ def state() -> None:
     """Manage In-Repo State Files"""
 
 
-quiet_option = click.option(
-    "--quiet", "--quite", is_flag=True, help="Skip the diff display."
-)
+quiet_option = click.option("--quiet", is_flag=True, help="Skip the diff display.")
 
 
 @state.command()

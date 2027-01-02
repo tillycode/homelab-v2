@@ -32,9 +32,29 @@ type configuration struct {
 }
 
 type operation struct {
-	Op    string `yaml:"op"` // "set" or "unset"
-	Path  []any  `yaml:"path"`
-	Value any    `yaml:"value"`
+	Op    string    `yaml:"op"` // "set" or "unset"
+	Path  []any     `yaml:"path"`
+	Value yaml.Node `yaml:"value"`
+}
+
+func (op operation) sopsValue(store *yamlstore.Store) (any, error) {
+	if op.Value.IsZero() {
+		return nil, errors.New("set requires a value")
+	}
+	if op.Value.Kind == yaml.ScalarNode {
+		var value any
+		err := op.Value.Decode(&value)
+		return value, err
+	}
+	data, err := yaml.Marshal(map[string]yaml.Node{"value": op.Value})
+	if err != nil {
+		return nil, err
+	}
+	branches, err := store.LoadPlainFile(data)
+	if err != nil {
+		return nil, err
+	}
+	return branches[0].Truncate([]any{"value"})
 }
 
 type keyGroup struct {
@@ -60,7 +80,7 @@ func run(in io.Reader, keyServices []keyservice.KeyServiceClient) ([]byte, error
 	// assume the first doc starts without newlines or doesn't have a start marker
 	rawConfig, encrypted, found := bytes.Cut(inBytes, []byte("\n---\n"))
 	if !found {
-		return nil, errors.New("expected explicit YAML document end marker for config")
+		rawConfig, encrypted = inBytes, nil
 	}
 	var c configuration
 	d := yaml.NewDecoder(bytes.NewReader(rawConfig))
@@ -114,9 +134,13 @@ func run(in io.Reader, keyServices []keyservice.KeyServiceClient) ([]byte, error
 	for _, op := range c.Operations {
 		switch op.Op {
 		case "set":
-			var c bool
-			tree.Branches[0], c = tree.Branches[0].Set(op.Path, op.Value)
-			changed = changed || c
+			value, err := op.sopsValue(store)
+			if err != nil {
+				return nil, fmt.Errorf("invalid set value at %v: %w", op.Path, err)
+			}
+			var modified bool
+			tree.Branches[0], modified = tree.Branches[0].Set(op.Path, value)
+			changed = changed || modified
 		case "unset":
 			tree.Branches[0], err = tree.Branches[0].Unset(op.Path)
 			if err != nil {
